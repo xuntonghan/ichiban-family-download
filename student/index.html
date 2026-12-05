@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffe5ec"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>一番战 · 我的书桌</title>
+<link rel="icon" href="brand-megumi.png"><link rel="apple-touch-icon" href="brand-megumi.png">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="focus.css"><link rel="stylesheet" href="habits.css"><link rel="stylesheet" href="desk.css">
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="track-map.css"><link rel="stylesheet" href="phone.css">
+</head>
+<body data-page="home">
+<main class="desk-shell">
+<header class="study-head">
+  <div class="hero-art"><img class="campus-scene" src="art/kirino-study.jpg" alt="桐乃在窗边看书"></div>
+  <div class="head-copy"><div class="brand-line"><img src="brand-megumi.png" alt="" width="30" height="30"><b>一番战</b></div>
+  <label class="date-control"><span id="hero-date"></span><input type="date" id="day" aria-label="选择作业日期"></label>
+  <h1 id="title">我的书桌</h1><p id="hero-text">今天的学习安排</p></div>
+</header>
+<div class="desk-content">
+  <nav id="quick" class="quick" aria-label="快捷入口">
+    <button data-action="add"><i data-icon="pencil"></i>记作业</button>
+    <button data-action="focus"><i data-icon="clock"></i>开始专注</button>
+    <button data-action="movement"><i data-icon="route"></i>运动记录</button>
+    <button data-action="tasks"><i data-icon="book"></i>作业清单</button>
+  </nav>
+  <div id="focus"></div>
+  <section class="features" id="resources"><h2>常用功能</h2><div class="postcards">
+    <button data-action="habits"><img src="art/keion-2.jpg" alt=""><span><b>收书包</b><small id="habit-tally">放学前检查</small></span></button>
+    <button data-action="reminder"><img src="art/haruhi-2.jpg" alt=""><span><b>每日提醒</b><small id="alarm-summary">安排提醒时间</small></span></button>
+  </div></section>
+  <section id="agenda" class="desk-card">
+    <div class="section-line"><h2>学习安排</h2><button id="today" class="quiet">回到今天</button></div>
+    <div class="week" id="week" aria-label="选择星期"></div>
+    <button class="schedule-line" id="schedule-line"><i data-icon="calendar"></i><span><b id="plan-title">家庭课表</b><small id="plan-summary">通过家庭服务查看妈妈的安排</small></span><span aria-hidden="true">›</span></button>
+    <div class="section-line agenda-heading"><h3 id="agenda-date">当天作业</h3><button class="quiet" data-action="tasks">看清单 ›</button></div>
+    <div id="agenda-list"></div>
+  </section>
+  <section class="worksheet desk-card" id="work-panel" hidden>
+    <header class="card-heading"><div class="heading-group"><h2 id="list-heading">作业清单</h2><span id="list-count" hidden></span></div><button class="soft" id="add-task"><span data-icon="plus"></span>添加作业</button></header>
+    <div id="past" hidden></div><div id="list"></div>
+  </section>
+  <div id="habits" class="desk-card" hidden></div>
+  <section id="family-panel" hidden>
+    <div class="desk-card profile"><img src="brand-megumi.png" alt="加藤惠"><div><h2>我的书桌</h2><p id="family-caption">作业、习惯与路线保存在当前浏览器</p></div></div>
+    <div class="desk-card">
+      <button class="menu-row" data-action="family"><i data-icon="phone"></i><span>家庭课表使用说明</span><b>›</b></button>
+      <button class="menu-row" data-action="assistant"><i data-icon="chat"></i><span>DeepSeek 使用说明</span><b>›</b></button>
+      <button class="menu-row" id="mom-view"><i data-icon="book"></i><span>本机作业速览</span><b>›</b></button>
+      <button class="menu-row" id="reminder"><i data-icon="bell"></i><span>每日提醒</span><b>›</b></button>
+      <button class="menu-row" id="gift"><i data-icon="gift"></i><span>给妈妈的生日信</span><b>›</b></button>
+      <button class="menu-row" id="credits"><i data-icon="film"></i><span>动画画面出处</span><b>›</b></button>
+    </div>
+  </section>
+</div>
+</main>
+<nav class="tabbar" aria-label="主导航">
+<button data-page="home" aria-current="page"><i data-icon="home"></i>书桌</button><button data-page="tasks"><i data-icon="book"></i>作业</button><button data-page="habits"><i data-icon="check"></i>习惯</button><button data-page="mine"><i data-icon="user"></i>我的</button>
+</nav>
+<dialog id="focus-screen" aria-label="全屏专注"></dialog>
+<dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-head"><div class="dialog-label"><button id="back-dialog" class="back-dialog" type="button" hidden>返回上一步</button><h2 id="dialog-title"></h2></div><img id="dialog-scene" class="dialog-scene" alt=""><button id="close-dialog" class="icon-btn" aria-label="关闭窗口"><span data-icon="x"></span></button></div><div id="dialog-body"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="compat.js"></script><script src="scenes.js"></script><script src="model.js"></script><script src="focus-film.js"></script><script src="focus.js"></script><script src="habits.js"></script><script src="forms.js"></script><script src="app.js"></script>
+<script src="track-map.js"></script><script src="run.js"></script><script src="family.js"></script>
+</body></html>
