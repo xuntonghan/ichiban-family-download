@@ -1,1 +1,16 @@
-{"id":"./","name":"一番战 · 我的书桌","short_name":"一番战","lang":"zh-CN","start_url":"./","scope":"./","display":"standalone","background_color":"#fcf7f9","theme_color":"#ffe5ec","icons":[{"src":"brand-megumi.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}
+{
+  "name": "一番战 · 家庭学习手帐",
+  "short_name": "一番战",
+  "description": "给妹妹和妈妈使用的家庭学习书桌：作业拆解、收书包打卡、专注动画时钟、AI 伴学与运动记录。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF7F5",
+  "theme_color": "#FAF7F5",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "brand/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

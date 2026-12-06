@@ -1,0 +1,37 @@
+{
+  "brand": "一番战",
+  "character": "加藤惠（加藤恵 / Megumi Kato）",
+  "work": "剧场版《路人女主的养成方法 Fine》",
+  "source": "https://saenai-movie.com/character/megumi_kato/",
+  "url": "https://saenai-movie.com/shared/img/character/c02_main.png",
+  "rightsCredit": "©2019 丸戸史明・深崎暮人・KADOKAWA ファンタジア文庫刊／映画も冴えない製作委員会",
+  "original": {
+    "file": "megumi-official.png",
+    "width": 417,
+    "height": 647,
+    "alpha": true,
+    "sha256": "0109b4f7c099dc34f34536640f901c508aa726985c4439d3972ce8ec2271382c"
+  },
+  "description": "官方加藤惠角色立绘。白色贝雷帽、棕色短发和红色外套，脸朝前方微侧，露出双眼与领口蝴蝶结。",
+  "processing": "使用原图透明通道。按头像构图等比缩放，樱粉纯色补足方形画布。",
+  "background": "#F6C8D9",
+  "squarePng": [
+    "icon-32.png",
+    "icon-48.png",
+    "icon-72.png",
+    "icon-96.png",
+    "icon-128.png",
+    "icon-192.png",
+    "icon-512.png"
+  ],
+  "android": {
+    "foreground": "android-foreground.png",
+    "foregroundPixels": 432,
+    "foregroundLayerDp": 108,
+    "background": "#F6C8D9",
+    "legacy": "android-legacy.png",
+    "legacyPixels": 192,
+    "preview": "mask-preview.png",
+    "previewDescription": "同一份自适应前景中心的 72 dp，可视区域分别套上圆形与圆角遮罩；下方为 48 像素缩略图。"
+  }
+}

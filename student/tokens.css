@@ -1,0 +1,148 @@
+/* 一番战 3.0 — Editorial Anime Atelier Design System
+ * 参考 Hallmark / UI/UX Pro Max / Taste Skill / Jakub's Skills 设计准则：
+ * 1. 暖和纸底色 + 高对比墨梅黑 + 克制茜樱红，拒绝廉价紫粉渐变与 AI 模板感
+ * 2. 严格 8pt 间距网格、tabular-nums 等宽数字、触控目标 >= 44px
+ * 3. 二次元剧照以「杂志分镜窗」干净构图呈现，绝不把白字糊在亮图上
+ * 4. 完整适配 iPhone Safari 安全区/100dvh、小米 HyperOS、OPPO ColorOS
+ */
+
+:root {
+  color-scheme: light;
+  /* Core Surfaces */
+  --bg: #FAF7F5;
+  --bg-subtle: #F3ECEA;
+  --surface: #FFFFFF;
+  --surface-tint: #FDF2F5;
+  --surface-warm: #FBF6F1;
+
+  /* Ink & Typography */
+  --ink: #1E161C;
+  --ink-2: #4A3B44;
+  --muted: #766670;
+  --muted-2: #9B8C95;
+
+  /* Brand Accent (克制茜樱红) */
+  --accent: #C23B68;
+  --accent-deep: #9E2952;
+  --accent-soft: #FCEBF0;
+  --accent-soft-2: #F8D8E3;
+  --accent-ring: rgba(194, 59, 104, 0.22);
+
+  /* Semantic Colors */
+  --ok: #1D7A5F;
+  --ok-soft: #E9F6F1;
+  --warn: #B45309;
+  --warn-soft: #FEF4E4;
+  --danger: #C53030;
+  --danger-soft: #FDECEC;
+  --sky: #2563A6;
+  --sky-soft: #EBF4FC;
+
+  /* Cinema / Focus Dark Room */
+  --night-bg: #141016;
+  --night-surface: #201924;
+  --night-border: rgba(255, 224, 236, 0.14);
+  --night-ink: #FFF7FA;
+  --night-muted: #B9A3B0;
+  --night-accent: #FF9EC2;
+
+  /* Hairline Borders & Subtle Elevation */
+  --line: rgba(30, 22, 28, 0.08);
+  --line-strong: rgba(30, 22, 28, 0.14);
+  --shadow-xs: 0 1px 2px rgba(30, 16, 24, 0.04);
+  --shadow-sm: 0 4px 14px rgba(38, 18, 30, 0.055), 0 1px 2px rgba(38, 18, 30, 0.03);
+  --shadow-md: 0 12px 32px rgba(38, 18, 30, 0.09), 0 2px 6px rgba(38, 18, 30, 0.04);
+  --shadow-sheet: 0 -10px 40px rgba(24, 12, 20, 0.16);
+
+  /* Radii */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-pill: 999px;
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "MiSans", "HarmonyOS Sans SC", "OPPO Sans", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "MiSans", "OPPO Sans", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 150ms;
+  --t-base: 240ms;
+
+  /* Safe Area (iOS env() + Android Bridge --android-safe-*) */
+  --safe-top: max(env(safe-area-inset-top, 0px), var(--android-safe-top, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--android-safe-bottom, 0px));
+  --safe-left: max(env(safe-area-inset-left, 0px), var(--android-safe-left, 0px));
+  --safe-right: max(env(safe-area-inset-right, 0px), var(--android-safe-right, 0px));
+  --tabbar-h: 64px;
+  --max-w: 560px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+button, input, textarea, select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+img, video, svg {
+  display: block;
+}
+
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure {
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
