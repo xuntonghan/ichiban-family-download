@@ -198,6 +198,46 @@
     return out.sort((a, b) => b.date.localeCompare(a.date));
   }
 
+  function helpEntry(date, task) {
+    return {
+      date, id: task.id,
+      subject: String(task.subject || "").slice(0, 80),
+      title: String(task.title || "").slice(0, 512),
+      note: String(task.note || "").slice(0, 1200)
+    };
+  }
+
+  function recentHelpRequests() {
+    const today = dateKey();
+    const earliest = shiftDate(today, -29);
+    const dates = lsKeys().filter(key => key.startsWith(TASK_PREFIX)).map(key => key.slice(TASK_PREFIX.length))
+      .filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= earliest && date <= today).sort().reverse();
+    const entries = [];
+    for (const date of dates) {
+      for (const task of getDay(date).tasks) {
+        if (task.state !== "help" || typeof task.id !== "string" || !task.id || task.id.length > 128) continue;
+        entries.push(helpEntry(date, task));
+        if (entries.length === 64) return entries;
+      }
+    }
+    return entries;
+  }
+
+  function acceptResolvedHelp(resolved) {
+    if (!Array.isArray(resolved)) return;
+    for (const entry of resolved.slice(0, 64)) {
+      if (!entry || !/^\d{4}-\d{2}-\d{2}$/.test(entry.date)) continue;
+      const day = getDay(entry.date);
+      const task = day.tasks.find(t => t.id === entry.id && t.state === "help");
+      if (!task) continue;
+      const current = helpEntry(entry.date, task);
+      if (["subject", "title", "note"].some(field => current[field] !== entry[field])) continue;
+      task.state = "todo";
+      task.note = "";
+      saveDay(entry.date, day);
+    }
+  }
+
   /* ==================== 习惯与收书包（兼容 v2.1） ==================== */
   const HABIT_PREFIX = "mi-homework-lamp:habits:v1:";
   const DEFAULT_HABITS = [
@@ -261,7 +301,6 @@
     serverPin: "",
     deepseekKey: "",
     deepseekModel: "deepseek-flash",
-    parentPin: "",
     focusPlain: false,
     focusStats: {} // { "YYYY-MM-DD": minutes }
   };
@@ -270,6 +309,10 @@
     const raw = lsGet(SETTINGS_KEY);
     let parsed = {};
     if (raw) { try { parsed = JSON.parse(raw) || {}; } catch (e) {} }
+    if (Object.prototype.hasOwnProperty.call(parsed, "parentPin")) {
+      delete parsed.parentPin;
+      lsSet(SETTINGS_KEY, JSON.stringify(parsed));
+    }
     const merged = Object.assign({}, DEFAULT_SETTINGS, parsed);
     merged.localPlan = Object.assign({}, DEFAULT_SETTINGS.localPlan, parsed.localPlan || {});
     merged.focusStats = Object.assign({}, parsed.focusStats || {});
@@ -382,6 +425,8 @@
     if (data.items[SETTINGS_KEY]) {
       try {
         const s = JSON.parse(data.items[SETTINGS_KEY]);
+        delete s.parentPin;
+        delete s.householdService;
         s.deepseekKey = "";
         data.items[SETTINGS_KEY] = JSON.stringify(s);
       } catch (e) {}
@@ -392,7 +437,7 @@
   root.IchibanStore = {
     dateKey, shiftDate, beijingNow, formatClock, uid,
     subjectClass, parseNotice, EXAMPLE_NOTICE, clampMinutes,
-    getDay, saveDay, createTask, getPastUnfinished,
+    getDay, saveDay, createTask, getPastUnfinished, recentHelpRequests, acceptResolvedHelp,
     getHabits, toggleHabit, addHabit, removeHabit,
     getSettings, saveSettings, saveTutorSettings, addFocusMinutes,
     getFamily, saveFamily,

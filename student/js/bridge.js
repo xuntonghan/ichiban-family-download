@@ -68,7 +68,7 @@
         method,
         headers,
         body: body == null ? undefined : body,
-        credentials: url.startsWith("/") ? "same-origin" : "omit",
+        credentials: "omit",
         cache: "no-store",
         signal: ctrl ? ctrl.signal : undefined
       });
@@ -187,20 +187,6 @@
     if (hasAndroid) safeCall("clearDailyAlarm");
   }
 
-  function syncPlanToNative(plan, paired, origin, pin, deviceKey) {
-    if (!hasAndroid) return;
-    const s = root.IchibanStore.getSettings();
-    safeCall("syncFamilySnapshot", JSON.stringify({
-      paired: Boolean(paired),
-      origin: origin || "",
-      pin: pin || "",
-      deviceKey: deviceKey || "",
-      parentPin: s.parentPin || "",
-      guardianPhone: (plan && plan.guardianPhone) || s.guardianPhone || "",
-      plan: plan || s.localPlan || null
-    }));
-  }
-
   root.IchibanBridge = {
     hasAndroid,
     isIOS,
@@ -216,21 +202,15 @@
     getNativeRunState,
     setDailyAlarm,
     clearDailyAlarm,
-    syncPlanToNative,
     startNativeRun: (indoor) => safeCall("startRun", Boolean(indoor)),
     stopNativeRun: () => safeCall("stopRun"),
     toggleNativeShare: (enable) => safeCall("setLocationShare", Boolean(enable)),
     startScreenPin: () => safeCall("startScreenPin"),
     stopScreenPin: () => safeCall("stopScreenPin"),
-    pickBlockedApps: () => safeCall("pickBlockedApps"),
     openAccessibility: () => safeCall("openAccessibility"),
     openOverlayPermission: () => safeCall("openOverlayPermission"),
     openMiBackgroundPopup: () => safeCall("openMiBackgroundPopup"),
-    setStrictMode: (strict) => safeCall("setStrictMode", Boolean(strict)),
-    startQuickLock: (sec) => safeCall("startQuickLock", Number(sec) || 20),
-    stopQuickLock: () => safeCall("stopQuickLock"),
     triggerOverlayPreview: () => safeCall("triggerOverlayPreview"),
-    togglePauseBlocking: () => safeCall("togglePauseBlocking"),
     openPowerSettings: () => safeCall("openPowerSettings"),
     openAutostartSettings: () => safeCall("openAutostartSettings"),
     requestBatteryExempt: () => safeCall("requestBatteryExempt"),

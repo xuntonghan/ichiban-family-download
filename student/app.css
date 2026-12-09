@@ -13,7 +13,6 @@ body[data-scene="cinema"] { --scene-image: url("art/bocchi-2.jpg"); }
 body[data-scene="run"] { --scene-image: url("art/bocchi-1.jpg"); }
 body[data-scene="family"] { --scene-image: url("art/eupho-2.jpg"); }
 body[data-scene="more"] { --scene-image: url("art/keion-3.jpg"); }
-body[data-role="parent"] { --scene-image: url("art/kirino-mom.jpg"); --scene-position: 46% 20%; }
 .page-scene {
   position: fixed;
   z-index: -1;
@@ -137,23 +136,6 @@ body.plain-clock[data-scene="cinema"] .page-scene::after { display: none; }
 .status-pill[data-state="study"] .status-dot { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
 .status-pill[data-state="local"] .status-dot { background: #D97706; }
 
-.role-toggle {
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: var(--r-pill);
-  background: var(--accent-soft);
-  color: var(--accent-deep);
-  font-size: 12px;
-  font-weight: 650;
-  transition: transform var(--t-fast) var(--ease-out), background var(--t-fast);
-}
-.role-toggle:active { transform: scale(0.96); }
-.role-toggle svg { width: 14px; height: 14px; }
-
 /* ==================== Main Container & Views ==================== */
 .main-body {
   padding: 0 20px;
@@ -199,7 +181,7 @@ body.plain-clock[data-scene="cinema"] .page-scene::after { display: none; }
   letter-spacing: -.055em;
   text-shadow: 0 1px 10px #fff4f5;
 }
-.page-heading, .parent-intro { padding-top: clamp(48px, 8vh, 82px); }
+.page-heading { padding-top: clamp(48px, 8vh, 82px); }
 .scene-subtitle, .hero-subtitle {
   color: #533e48;
   font-size: 14px;
@@ -242,7 +224,6 @@ body.plain-clock[data-scene="cinema"] .page-scene::after { display: none; }
   margin-top: 8px;
 }
 #view-desk .card-title { font: 700 22px/1.4 var(--font-heading); }
-.parent-intro .hero-subtitle { margin-bottom: 20px; }
 .run-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 16px 16px 0; }
 
 /* ==================== Reusable Buttons ==================== */
@@ -1193,32 +1174,10 @@ body.plain-clock[data-scene="cinema"] .page-scene::after { display: none; }
   gap: 10px;
 }
 
-.day-chips {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
-}
-.day-chip {
-  min-height: 42px;
-  border-radius: 10px;
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
-  font-size: 13.5px;
-  font-weight: 650;
-  color: var(--ink-2);
-}
-.day-chip[aria-pressed="true"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #FFFFFF;
-}
-
 /* Android family settings */
 .guard-note { margin: 0 0 12px; }
 .guard-actions { display: flex; gap: 8px; }
 .guard-actions .btn { flex: 1; }
-.switch-row.guard-mode { padding: 14px 0 4px; }
-.guard-mode strong { font-size: 14px; }
 .guard-options { margin-top: 14px; border-top: 1px solid var(--line); }
 .guard-options summary {
   padding: 12px 0 4px;
@@ -1460,13 +1419,6 @@ body.plain-clock[data-scene="cinema"] .page-scene::after { display: none; }
   object-fit: cover;
 }
 
-/* ==================== Parent Mode Accent Shift ==================== */
-body[data-role="parent"] {
-  --accent: #8F345C;
-  --accent-deep: #6E2244;
-  --accent-soft: #F7EAF0;
-}
-
 /* ==================== Responsive Desktop Polish ==================== */
 @media (min-width: 640px) {
   .sheet-backdrop { align-items: center; padding: 20px; }
@@ -1508,8 +1460,8 @@ body[data-role="parent"] {
 .tabbar button { border-radius: 0; min-height: 55px; }
 .tabbar button[aria-current="page"] { background: none; color: var(--accent-deep); }
 .tabbar button[aria-current="page"] svg { stroke-width: 2.4; }
-.role-toggle, .status-pill, .icon-btn, .btn-sm { min-height: 44px; }
-.role-toggle, .status-pill { background: rgba(255,247,249,.9); border: 1px solid #dec6cf; }
+.status-pill, .icon-btn, .btn-sm { min-height: 44px; }
+.status-pill { background: rgba(255,247,249,.9); border: 1px solid #dec6cf; }
 .status-pill { font-size: 12px; }
 .cinema-date, #overlay-foot { color: #f4dfe9 !important; }
 .cinema-btn, .cinema-full-btn { min-height: 44px; }
@@ -1531,7 +1483,7 @@ body[data-role="parent"] {
   .main-body { padding: 0 14px; }
   .topbar { padding-left: 14px; padding-right: 14px; }
   .topbar-actions { gap: 4px; }
-  .role-toggle, .status-pill { padding-inline: 8px; }
+  .status-pill { padding-inline: 8px; }
   .ritual-card { gap: 6px; }
   .cinema-btn { padding-inline: 4px; }
 }

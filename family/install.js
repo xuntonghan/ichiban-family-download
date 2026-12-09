@@ -1,11 +1,12 @@
 (async () => {
   "use strict";
-  const release = "3.2.1";
+  const release = "3.3";
   const encoded = location.hash.slice(1);
   history.replaceState(null, "", location.pathname);
   const message = document.getElementById("message");
   const android = document.getElementById("android");
   const ios = document.getElementById("ios");
+  const parent = document.getElementById("parent");
   const save = document.getElementById("save");
   const fail = () => { message.textContent = "家庭安装卡无法读取。请检查网络，再从 Mac 上的原卡重新打开。"; };
   if (!/^[A-Za-z0-9_-]{43}$/.test(encoded)) {
@@ -27,8 +28,7 @@
     const cfg = JSON.parse(new TextDecoder().decode(await openPackage("web")));
     if (typeof cfg.deepseekKey !== "string" || !cfg.deepseekKey) throw new Error("config");
     if (cfg.familyOrigin && new URL(cfg.familyOrigin).protocol === "https:") {
-      const parent = document.getElementById("parent");
-      parent.href = new URL("/#parent", cfg.familyOrigin).href;
+      parent.href = new URL("/parent/", cfg.familyOrigin).href;
       parent.hidden = false;
       if (cfg.downloadGrant) {
         const homeOrigin = cfg.familyIpOrigin || cfg.familyOrigin;
@@ -61,9 +61,14 @@
   const onAndroid = /Android/i.test(navigator.userAgent);
   ios.hidden = false;
   android.hidden = localDownload;
-  (onAndroid ? ios : android).classList.add("secondary");
-  if (!onAndroid) ios.parentNode.prepend(ios);
-  message.textContent = onAndroid ? "这份安装包已经接好家里的 DeepSeek。安装一次，就能打开书桌提问。" : "打开书桌即可使用家庭 DeepSeek。安卓手机也可从这张卡下载安装包。";
+  ios.classList.add("secondary");
+  if (onAndroid) {
+    parent.classList.add("secondary");
+    android.parentNode.append(parent);
+  } else if (!parent.hidden) {
+    android.classList.add("secondary");
+  }
+  message.textContent = onAndroid ? "妹妹在小米或 OPPO 上下载书桌，一个安装包就够了。" : "妈妈的 iPhone 连上家庭 Wi-Fi 后，在 Safari 打开管理台。学生也可以单独打开网页版书桌。";
   async function prepareAndroid() {
     android.disabled = true;
     android.textContent = "正在准备安装包…";

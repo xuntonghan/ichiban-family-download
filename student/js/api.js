@@ -17,7 +17,7 @@
     const text = String(raw || "").trim();
     if (!text) return { origin: "", pin: "" };
     let url;
-    try { url = new URL(text); } catch (e) { throw new Error("请输入完整的服务地址，例如 https://192.168.1.10:8843"); }
+    try { url = new URL(text); } catch (e) { throw new Error("请输入完整的服务地址，例如 https://192.168.1.10:8844"); }
     if (!["https:", "http:"].includes(url.protocol)) throw new Error("仅支持 http 或 https 服务地址");
     let pin = "";
     const hash = (url.hash || "").replace(/^#/, "");
@@ -149,7 +149,15 @@
     return srv;
   }
 
-  async function syncDevice() {
+  let syncQueue = Promise.resolve();
+
+  function syncDevice() {
+    // A late response must not replace a newer timetable or a new pairing.
+    syncQueue = syncQueue.catch(() => {}).then(syncDeviceNow);
+    return syncQueue;
+  }
+
+  async function syncDeviceNow() {
     const fam = Store.getFamily();
     const srv = activeServer();
     if (!fam || !fam.token || !srv.origin) return fam;
@@ -159,13 +167,22 @@
       enabled: Boolean(dev.accessibilityOn && !dev.pausedBlocking),
       appCount: Number(dev.blockedAppCount) || 0
     };
+    if (fam.paired && !root.document?.hidden) payload.helpRequests = Store.recentHelpRequests();
     if (!fam.paired && fam.codeHash && fam.expires > Date.now()) {
       payload.pairHash = fam.codeHash;
       payload.pairExpires = fam.expires;
     }
     try {
       const data = await callFamily("/api/sync", { method: "POST", body: payload, token: fam.token });
-      const next = Object.assign({}, fam, {
+      const current = Store.getFamily();
+      if (current?.token !== fam.token || activeServer().origin !== srv.origin) return current;
+      if (typeof data.device?.paired !== "boolean" || !Number.isInteger(data.revision) || (data.device.paired && !data.plan)) {
+        throw new Error("家庭服务没有返回有效课表，已保留上次的安排。");
+      }
+      if (current.paired && (!data.device.paired || data.revision < current.revision)) {
+        throw new Error("家庭服务尚未确认当前配对，已保留上次的安排。");
+      }
+      const next = Object.assign({}, current, {
         revision: data.revision,
         paired: Boolean(data.device && data.device.paired),
         plan: data.plan,
@@ -173,12 +190,11 @@
       });
       if (next.paired) { delete next.code; delete next.codeHash; delete next.expires; }
       Store.saveFamily(next);
-      Bridge.syncPlanToNative(next.plan, next.paired, srv.origin, srv.pin, next.token);
+      if (fam.paired && next.paired) Store.acceptResolvedHelp(data.resolvedHelp);
       return next;
     } catch (e) {
-      if (e.status === 410) {
+      if (e.status === 410 && Store.getFamily()?.token === fam.token && activeServer().origin === srv.origin) {
         Store.saveFamily(null);
-        Bridge.syncPlanToNative(null, false, "", "", "");
       }
       throw e;
     }
@@ -187,9 +203,12 @@
   async function createPairCode() {
     const srv = activeServer();
     if (!srv.origin) throw new Error("请先在下方填写并验证家庭服务地址");
+    const existing = Store.getFamily();
+    if (existing?.paired) return existing;
+    if (existing?.code && existing.expires > Date.now()) return syncDevice();
     const code = randomHex(16);
     const codeHash = await sha256Hex("lamp.pair.v1:" + code);
-    const existing = Store.getFamily();
+    if (Store.getFamily()?.paired) return Store.getFamily();
     const fam = Object.assign({}, existing || {}, {
       token: (existing && existing.token) || randomHex(32),
       paired: false,
@@ -202,13 +221,8 @@
     return Store.getFamily();
   }
 
-  async function unpairDevice() {
-    const fam = Store.getFamily();
-    if (fam && fam.token && activeServer().origin) {
-      try { await callFamily("/api/sync", { method: "DELETE", token: fam.token }); } catch (e) {}
-    }
-    Store.saveFamily(null);
-    Bridge.syncPlanToNative(null, false, "", "", "");
+  function forgetPendingPair() {
+    if (!Store.getFamily()?.paired) Store.saveFamily(null);
   }
 
   async function uploadRun(run) {
@@ -255,7 +269,7 @@
     const fam = Store.getFamily();
     const paired = Boolean(fam && fam.paired);
     const settings = Store.getSettings();
-    const plan = paired ? fam.plan : settings.localPlan;
+    const plan = paired ? fam.plan : null;
     const blocked = (paired && !plan) || (Store.isStudyWindow(plan) && plan.studyAiAllowed !== true);
     const channel = paired ? "family" : bundledTutor ? "bundled" : settings.deepseekKey ? "personal" : "none";
     return { blocked, channel };
@@ -329,10 +343,11 @@
     parseServerAddress,
     activeServer,
     probeServer,
-    callFamily,
+    getMapConfig: token => callFamily("/api/maps/config", {token}),
+    getMapImage: (token, body) => callFamily("/api/maps/static?format=json", {method:"POST", token, body}),
     syncDevice,
     createPairCode,
-    unpairDevice,
+    forgetPendingPair,
     uploadRun,
     pushLocation,
     clearLocation,

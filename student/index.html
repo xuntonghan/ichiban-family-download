@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="一番战">
   <meta name="format-detection" content="telephone=no">
   <meta name="referrer" content="no-referrer">
-  <title>一番战 · 家庭学习手帐</title>
+  <title>一番战 · 妹妹的学习书桌</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="brand/icon-96.png">
   <link rel="apple-touch-icon" href="brand/icon-192.png">
@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="maps/vendor/leaflet.css">
   <link rel="stylesheet" href="maps/map.css">
 </head>
-<body data-role="student" data-scene="desk">
+<body data-scene="desk">
   <div class="page-scene" aria-hidden="true"></div>
   <!-- Inline SVG Symbol Sprite (Zero Extra Requests) -->
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -40,7 +40,6 @@
     <symbol id="ic-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3.2v5.4c0 4.7-3.2 8.2-7.5 9.4-4.3-1.2-7.5-4.7-7.5-9.4V6.2L12 3z"/></symbol>
     <symbol id="ic-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M12 8v13M12 8H8.5a2.2 2.2 0 1 1 0-4.4C10.8 3.6 12 8 12 8zm0 0h3.5a2.2 2.2 0 1 0 0-4.4C13.2 3.6 12 8 12 8z"/></symbol>
     <symbol id="ic-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 5l2.5 5M12.5 5L15 10"/></symbol>
-    <symbol id="ic-switch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4l4 4-4 4M4 8h16M8 20l-4-4 4-4M20 16H4"/></symbol>
     <symbol id="ic-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
     <symbol id="ic-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6"/></symbol>
     <symbol id="ic-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4 18-7z"/></symbol>
@@ -61,10 +60,6 @@
         <button type="button" class="status-pill" id="status-pill" data-state="local" title="连接状态">
           <span class="status-dot"></span>
           <span id="status-text">本机离线</span>
-        </button>
-        <button type="button" class="role-toggle" id="role-toggle">
-          <svg><use href="#ic-switch"/></svg>
-          <span id="role-toggle-label">妈妈端</span>
         </button>
       </div>
     </header>
@@ -107,7 +102,7 @@
             <div class="story-strip-copy">
               <span class="story-strip-tag" id="desk-plan-tag">学习时段</span>
               <strong class="story-strip-title tnum" id="desk-plan-time">自由安排</strong>
-              <span class="story-strip-sub" id="desk-plan-desc">点击可设置本机自习课表或连接妈妈端</span>
+              <span class="story-strip-sub" id="desk-plan-desc">配对后，这里会显示妈妈安排的时段</span>
             </div>
             <span class="menu-chevron" aria-hidden="true">›</span>
           </button>
@@ -231,7 +226,7 @@
                 <span class="menu-icon"><svg><use href="#ic-phone"/></svg></span>
                 <span class="menu-copy">
                   <strong id="call-mom-title">给妈妈打电话</strong>
-                  <small id="call-mom-sub">未设置号码时点击可直接填写</small>
+                  <small id="call-mom-sub">联系电话由妈妈在网页填写</small>
                 </span>
                 <span class="menu-chevron">›</span>
               </button>
@@ -375,25 +370,6 @@
             <p class="card-meta guard-note" id="guard-note">打开系统设置，找到「一番战家庭版 · 学习守护」并确认开启。</p>
             <div class="guard-actions">
               <button type="button" class="btn btn-primary" id="btn-guard-a11y">开启学习守护</button>
-              <button type="button" class="btn btn-primary" id="btn-guard-test-lock" hidden>试用 20 秒</button>
-              <button type="button" class="btn btn-soft" id="btn-guard-pause" hidden>暂停守护</button>
-            </div>
-            <div id="guard-scope" hidden>
-              <div class="switch-row guard-mode">
-                <div>
-                  <strong>限制作业以外的应用</strong>
-                  <p class="card-meta" id="guard-mode-desc"></p>
-                </div>
-                <label class="switch"><input type="checkbox" id="guard-strict-toggle" aria-label="限制作业以外的应用"><span class="switch-track"></span></label>
-              </div>
-              <button type="button" class="menu-item" id="btn-guard-apps" hidden>
-                <span class="menu-icon"><svg><use href="#ic-sliders"/></svg></span>
-                <span class="menu-copy">
-                  <strong>选择要限制的应用</strong>
-                  <small id="guard-apps-sub"></small>
-                </span>
-                <span class="menu-chevron">›</span>
-              </button>
             </div>
             <details class="guard-options">
               <summary>更多设置（可选）</summary>
@@ -434,12 +410,10 @@
                 <h2 class="card-title" id="fam-status-title">独立本机模式</h2>
               </div>
             </div>
-            <p class="card-meta" id="fam-status-desc" style="margin-bottom:12px">现在所有学习功能都已完整开放。若想与妈妈手机实时同步课表与运动路线，可填入家庭服务地址。</p>
+            <p class="card-meta" id="fam-status-desc" style="margin-bottom:12px">连接家庭服务，把配对码发给妈妈，就能收到她安排的课表。</p>
             <div style="display:flex;flex-direction:column;gap:8px">
               <button type="button" class="btn btn-primary btn-block" id="btn-fam-server">配置 / 接入家庭服务地址</button>
               <button type="button" class="btn btn-soft btn-block" id="btn-fam-pair">生成给妈妈的配对码</button>
-              <button type="button" class="btn btn-outline btn-block" id="btn-local-plan">编辑本机自习课表</button>
-              <button type="button" class="btn btn-danger btn-sm btn-block" id="btn-fam-unpair" hidden>解除当前家庭配对</button>
             </div>
           </section>
 
@@ -449,35 +423,11 @@
         <div id="sub-more" class="view-section" hidden>
           <section class="card">
             <div class="menu-list">
-              <button type="button" class="menu-item" id="more-open-parent">
-                <span class="menu-icon"><svg><use href="#ic-switch"/></svg></span>
-                <span class="menu-copy">
-                  <strong>切换到「妈妈家长手帐」</strong>
-                  <small>查看卡壳求助作业、安排课表与远程同步</small>
-                </span>
-                <span class="menu-chevron">›</span>
-              </button>
               <button type="button" class="menu-item" id="more-ai-key">
                 <span class="menu-icon sky"><svg><use href="#ic-chat"/></svg></span>
                 <span class="menu-copy">
                   <strong>DeepSeek 学习助手</strong>
                   <small id="more-ai-sub">查看家庭问答连接</small>
-                </span>
-                <span class="menu-chevron">›</span>
-              </button>
-              <button type="button" class="menu-item" id="more-guardian-phone">
-                <span class="menu-icon ok"><svg><use href="#ic-phone"/></svg></span>
-                <span class="menu-copy">
-                  <strong>家长联系电话</strong>
-                  <small id="more-phone-sub">用于专注界面一键呼叫妈妈</small>
-                </span>
-                <span class="menu-chevron">›</span>
-              </button>
-              <button type="button" class="menu-item" id="more-parent-pin">
-                <span class="menu-icon warn"><svg><use href="#ic-shield"/></svg></span>
-                <span class="menu-copy">
-                  <strong>家长手帐安全锁（4 位 PIN）</strong>
-                  <small id="more-pin-sub">未开启</small>
                 </span>
                 <span class="menu-chevron">›</span>
               </button>
@@ -507,97 +457,10 @@
               </button>
             </div>
           </section>
-          <p class="card-meta" style="text-align:center;padding-bottom:8px" id="device-footer-info">一番战家庭版 3.0 · 小米 / OPPO / iPhone 全端兼容</p>
+          <p class="card-meta" style="text-align:center;padding-bottom:8px" id="device-footer-info">一番战 3.3 · 妹妹的学习书桌</p>
         </div>
       </section>
 
-      <!-- ==================== PARENT MODE VIEW (妈妈家长手帐) ==================== -->
-      <section class="view-section" id="view-parent" hidden>
-        <header class="parent-intro">
-            <h1 class="scene-title">家长手帐</h1>
-            <p class="hero-subtitle" id="parent-subtitle">看看妹妹的进度，安排本周课表。</p>
-            <div class="segmented" id="parent-tabs" role="tablist">
-              <button type="button" role="tab" data-ptab="review" aria-selected="true">今日速览</button>
-              <button type="button" role="tab" data-ptab="schedule" aria-selected="false">每周课表</button>
-              <button type="button" role="tab" data-ptab="cloud" aria-selected="false">云端同步</button>
-            </div>
-        </header>
-
-        <!-- Parent Tab 1: 本机/云端速览 & 临时操控 -->
-        <div id="ptab-review" class="view-section">
-          <section class="card">
-            <div class="card-head">
-              <div>
-                <h2 class="card-title">妹妹留下的求助问题</h2>
-              </div>
-              <span class="card-meta" id="parent-help-count">0 项</span>
-            </div>
-            <div id="parent-help-list"></div>
-          </section>
-
-          <section class="card">
-            <div class="card-head">
-              <div>
-                <h2 class="card-title">临时学习 / 放行控制</h2>
-              </div>
-            </div>
-            <p class="card-meta" id="parent-override-state" style="margin-bottom:10px">当前按课表执行</p>
-            <div class="form-row-2" style="margin-bottom:10px">
-              <select class="select" id="parent-override-mins">
-                <option value="15">15 分钟</option>
-                <option value="30" selected>30 分钟</option>
-                <option value="45">45 分钟</option>
-                <option value="60">60 分钟</option>
-              </select>
-              <button type="button" class="btn btn-outline btn-sm" id="btn-parent-restore" style="min-height:44px">恢复常规课表</button>
-            </div>
-            <div class="hero-cta-row">
-              <button type="button" class="btn btn-primary" id="btn-parent-force-study">立即进入学习</button>
-              <button type="button" class="btn btn-soft" id="btn-parent-force-break">临时放行休息</button>
-            </div>
-          </section>
-        </div>
-
-        <!-- Parent Tab 2: 每周课表配置（本机+已登录家庭云端双写） -->
-        <div id="ptab-schedule" class="view-section" hidden>
-          <section class="card">
-            <form id="parent-plan-form">
-              <div class="switch-row">
-                <div>
-                  <strong style="font-size:15px">启用每周固定学习时段</strong>
-                  <p class="card-meta">按北京时间（UTC+8）自动生效</p>
-                </div>
-                <label class="switch"><input type="checkbox" id="pp-enabled" aria-label="启用每周固定学习时段"><span class="switch-track"></span></label>
-              </div>
-              <div class="field" style="margin-top:10px">
-                <span class="field-label">重复星期</span>
-                <div class="day-chips" id="pp-days"></div>
-              </div>
-              <div class="form-row-2">
-                <label class="field"><span class="field-label">开始时间</span><input class="input tnum" type="time" id="pp-start" value="19:00" required></label>
-                <label class="field"><span class="field-label">结束时间</span><input class="input tnum" type="time" id="pp-end" value="20:00" required></label>
-              </div>
-              <label class="field">
-                <span class="field-label">妈妈联系电话（学习页一键呼叫）</span>
-                <input class="input tnum" type="tel" id="pp-phone" placeholder="例如 13800138000">
-              </label>
-              <div class="switch-row">
-                <div>
-                  <strong style="font-size:14.5px">学习期间允许使用 DeepSeek</strong>
-                  <p class="card-meta">开启后妹妹可在专注时段向 AI 提问</p>
-                </div>
-                <label class="switch"><input type="checkbox" id="pp-ai" aria-label="学习期间允许使用 DeepSeek"><span class="switch-track"></span></label>
-              </div>
-              <button type="submit" class="btn btn-primary btn-block" style="margin-top:10px">保存课表设置</button>
-            </form>
-          </section>
-        </div>
-
-        <!-- Parent Tab 3: 家庭服务账号登录、配对妹妹手机、查看远端轨迹 -->
-        <div id="ptab-cloud" class="view-section" hidden>
-          <section class="card" id="parent-cloud-box"></section>
-        </div>
-      </section>
     </main>
   </div>
 

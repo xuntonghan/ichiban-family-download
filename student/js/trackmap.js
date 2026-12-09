@@ -130,9 +130,7 @@
     const note = node("p", "map-wait", "正在加载街道和路线…");
     panel.append(note);
     try {
-      const data = await root.IchibanApi.callFamily("/api/maps/static?format=json", {
-        method:"POST", token:view.token, body:snapshotRequest(view)
-      });
+      const data = await root.IchibanApi.getMapImage(view.token, snapshotRequest(view));
       if (!panel.isConnected) return;
       if (!/^data:image\/(png|jpeg);base64,/.test(data.image || "")) throw new Error("地图图片加载失败");
       const img = node("img", "map-route-image");
@@ -285,13 +283,13 @@
     const first = pts[0], last = pts[pts.length - 1];
     const run = opts.id || (first ? first.at : "");
     const sig = [run, pts.length, first?.lat, first?.lon, last?.lat, last?.lon, last?.accuracy, last?.at, opts.ended, opts.active, opts.indoor].join("|");
-    const account = opts.parent ? "parent" : root.IchibanStore.getFamily();
-    const token = opts.parent ? "" : (account && account.paired && account.token);
+    const account = root.IchibanStore.getFamily();
+    const token = account && account.paired && account.token;
     const srv = root.IchibanApi.activeServer().origin;
-    const auth = srv && (opts.parent || token) ? srv + "|" + token : "";
+    const auth = srv && token ? srv + "|" + token : "";
     if (view.auth !== auth) {
       view.auth = auth; view.token = token || undefined; view.amap = false; view.route.hidden = true;
-      if (auth) root.IchibanApi.callFamily("/api/maps/config", {token:view.token}).then(cfg => {
+      if (auth) root.IchibanApi.getMapConfig(view.token).then(cfg => {
         if (view.auth === auth) { view.amap = cfg.amap === true; view.route.hidden = !view.amap || !view.points.length; }
       }).catch(() => {});
     }

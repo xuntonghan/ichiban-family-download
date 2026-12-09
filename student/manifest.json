@@ -1,7 +1,7 @@
 {
-  "name": "一番战 · 家庭学习手帐",
+  "name": "一番战 · 妹妹的学习书桌",
   "short_name": "一番战",
-  "description": "给妹妹和妈妈使用的家庭学习书桌：作业拆解、收书包打卡、专注动画时钟、AI 伴学与运动记录。",
+  "description": "妹妹的学习书桌，作业拆解、收书包打卡、专注动画时钟、AI 伴学与运动记录。",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
