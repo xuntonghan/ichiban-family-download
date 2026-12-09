@@ -172,19 +172,14 @@
     };
   }
 
-  function getBundledAiConfig() {
-    if (!hasAndroid) return null;
-    return safeJson("getBundledAiConfig", null);
-  }
-
   function getNativeRunState() {
     if (!hasAndroid) return null;
     return safeJson("getRunState", null);
   }
 
   function setDailyAlarm(timeStr) {
-    root.IchibanStore.saveSettings({ alarmTime: timeStr });
     if (hasAndroid) safeCall("setDailyAlarm", timeStr);
+    else root.IchibanStore.saveSettings({ alarmTime: timeStr });
   }
 
   function clearDailyAlarm() {
@@ -215,7 +210,9 @@
     downloadDailyICS,
     dialNumber,
     getDeviceInfo,
-    getBundledAiConfig,
+    getHomeConnection: () => safeJson("getHomeConnection", null),
+    householdProof: (id) => safeCall("householdProof", id),
+    hasFamilyTutor: () => Boolean(safeCall("hasFamilyTutor")),
     getNativeRunState,
     setDailyAlarm,
     clearDailyAlarm,

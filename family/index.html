@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#f8e8ed">
+  <title>一番战 · 家庭安装</title>
+  <link rel="stylesheet" href="install.css">
+  <link rel="icon" href="../icon-192.png">
+</head>
+<body>
+  <main>
+    <img src="../icon-192.png" width="52" height="52" alt="">
+    <h1>放学后，回书桌。</h1>
+    <p id="message" role="status">正在打开家庭安装卡…</p>
+    <div class="actions">
+      <button id="android" type="button" hidden>准备安卓安装包</button>
+      <a id="save" download="一番战-自家版-3.2.apk" hidden>下载自家版 APK</a>
+      <button id="ios" type="button" hidden>打开我的书桌</button>
+    </div>
+    <a id="local-apk" class="back" rel="noreferrer" hidden>家中 Wi-Fi 直接下载自家版 APK</a>
+    <a id="parent" class="back" hidden>妈妈的家庭管理（家中 Wi-Fi）</a>
+    <small>家庭安装卡仅供你们家使用。请使用手机系统浏览器打开。</small>
+    <a class="back" href="../">前往公开下载页</a>
+  </main>
+  <script src="../student/js/store.js"></script>
+  <script src="install.js"></script>
+</body>
+</html>

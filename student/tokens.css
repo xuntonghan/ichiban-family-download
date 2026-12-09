@@ -1,16 +1,9 @@
-/* 一番战 3.0 — Editorial Anime Atelier Design System
- * 参考 Hallmark / UI/UX Pro Max / Taste Skill / Jakub's Skills 设计准则：
- * 1. 暖和纸底色 + 高对比墨梅黑 + 克制茜樱红，拒绝廉价紫粉渐变与 AI 模板感
- * 2. 严格 8pt 间距网格、tabular-nums 等宽数字、触控目标 >= 44px
- * 3. 二次元剧照以「杂志分镜窗」干净构图呈现，绝不把白字糊在亮图上
- * 4. 完整适配 iPhone Safari 安全区/100dvh、小米 HyperOS、OPPO ColorOS
- */
-
+/* 一番战 · 樱色手帐 */
 :root {
   color-scheme: light;
   /* Core Surfaces */
-  --bg: #FAF7F5;
-  --bg-subtle: #F3ECEA;
+  --bg: #fff4f5;
+  --bg-subtle: #f4e5e9;
   --surface: #FFFFFF;
   --surface-tint: #FDF2F5;
   --surface-warm: #FBF6F1;
@@ -18,11 +11,11 @@
   /* Ink & Typography */
   --ink: #1E161C;
   --ink-2: #4A3B44;
-  --muted: #766670;
+  --muted: #685860;
   --muted-2: #9B8C95;
 
   /* Brand Accent (克制茜樱红) */
-  --accent: #C23B68;
+  --accent: #a62e55;
   --accent-deep: #9E2952;
   --accent-soft: #FCEBF0;
   --accent-soft-2: #F8D8E3;
@@ -64,6 +57,7 @@
   /* Typography */
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "MiSans", "HarmonyOS Sans SC", "OPPO Sans", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "MiSans", "OPPO Sans", system-ui, sans-serif;
+  --font-heading: "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", "STSong", "Source Han Serif SC", "SimSun", serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
 
   /* Motion */
@@ -77,7 +71,7 @@
   --safe-left: max(env(safe-area-inset-left, 0px), var(--android-safe-left, 0px));
   --safe-right: max(env(safe-area-inset-right, 0px), var(--android-safe-right, 0px));
   --tabbar-h: 64px;
-  --max-w: 560px;
+  --max-w: 720px;
 }
 
 *, *::before, *::after {

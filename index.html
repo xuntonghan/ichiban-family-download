@@ -1,78 +1,13 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#FAF7F5">
-  <meta name="referrer" content="no-referrer">
-  <title>一番战 3.1 · 小米 / OPPO / iPhone 全端入口</title>
-  <link rel="icon" href="icon-192.png">
-  <link rel="apple-touch-icon" href="icon-192.png">
-  <style>
-    *{box-sizing:border-box}
-    :root{--bg:#FAF7F5;--surface:#FFFFFF;--ink:#1E161C;--muted:#766670;--accent:#C23B68;--accent-deep:#9E2952;--soft:#FCEBF0;--line:rgba(30,22,28,.08);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","MiSans","OPPO Sans",sans-serif}
-    body{margin:0;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
-    main{max-width:600px;margin:0 auto;padding:18px 16px max(36px,env(safe-area-inset-bottom))}
-    header{display:flex;align-items:center;gap:10px;padding:6px 2px 16px}
-    header img{width:38px;height:38px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 8px rgba(194,59,104,.2)}
-    header strong{font-size:18px;letter-spacing:-.02em}
-    header span{margin-left:auto;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--accent-deep)}
-    .card{background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 6px 24px rgba(34,16,26,.06)}
-    .hero-img{width:100%;aspect-ratio:16/8.6;object-fit:cover;object-position:48% 28%;display:block}
-    .body{padding:20px}
-    .kicker{font-size:11px;font-weight:750;letter-spacing:.1em;color:var(--accent);text-transform:uppercase}
-    h1{margin:4px 0 8px;font-size:28px;letter-spacing:-.03em;line-height:1.2}
-    .lead{margin:0 0 18px;color:var(--muted);font-size:14.5px}
-    .btn{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;text-decoration:none;font-weight:700;font-size:15.5px;transition:transform .15s}
-    .btn:active{transform:scale(.98)}
-    .btn-primary{background:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(194,59,104,.25)}
-    .btn-soft{background:var(--soft);color:var(--accent-deep);margin-top:10px}
-    .meta{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-size:12.5px;color:var(--muted);margin:10px 0 0;font-variant-numeric:tabular-nums}
-    .grid{display:grid;gap:12px;margin-top:16px}
-    .device-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
-    .device-card h2{margin:0 0 6px;font-size:15.5px}
-    .device-card p{margin:0;font-size:13.5px;color:var(--muted)}
-    details{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
-    summary{font-weight:650;font-size:13.5px;cursor:pointer}
-    code{display:block;margin-top:8px;font-size:12px;word-break:break-all;color:var(--muted);background:var(--bg);padding:8px 10px;border-radius:8px}
-  </style>
-</head>
-<body>
-  <main>
-    <header>
-      <img src="icon-192.png" alt="加藤惠">
-      <strong>一番战</strong>
-      <span>家庭版 3.1</span>
-    </header>
-    <article class="card">
-      <img class="hero-img" src="hero-bocchi.jpg" alt="孤独摇滚晴空">
-      <div class="body">
-        <div class="kicker">XIAOMI · OPPO · IPHONE</div>
-        <h1>放学后的专属学习书桌</h1>
-        <p class="lead">粘贴微信作业一键拆解、番茄专注与动画时钟、收书包打卡、DeepSeek 伴学与运动轨迹——打开即用，小米、OPPO 与 iPhone 体验完全一致。</p>
-        <a class="btn btn-primary" href="ichiban-3.1.apk" download="一番战家庭版-v3.1.apk">下载安卓家庭版 v3.1 APK（小米 / OPPO）</a>
-        <div class="meta"><span>v3.1 强力锁机版</span><span>4.5 MB</span><span>Android 8.0+</span><span>同签名直接覆盖升级</span></div>
-        <a class="btn btn-soft" href="student/">直接打开 iPhone / 网页书桌（PWA）</a>
-        <div class="meta"><span>iPhone Safari 点「分享 → 添加到主屏幕」即可全屏离线使用</span></div>
-      </div>
-    </article>
-
-    <div class="grid">
-      <section class="device-card">
-        <h2>小米（HyperOS / MIUI）与 OPPO（ColorOS）</h2>
-        <p>直接下载安装上方 APK（微信内请点右上角「在浏览器打开」下载）。新版本彻底修复旧版 WebView 无法打开的问题，离线即可使用全部核心功能；已装 2.1 旧版可直接覆盖升级，作业记录完整保留。</p>
-      </section>
-      <section class="device-card">
-        <h2>苹果 iPhone / iPad（Safari）</h2>
-        <p>点击「直接打开网页书桌」，在 Safari 底部点「分享」→「添加到主屏幕」，桌面即出现加藤惠图标，支持全屏离线运行、作业拆解、专注动画时钟、日历提醒导入与家长手帐切换。</p>
-      </section>
-    </div>
-
-    <details>
-      <summary>核对安装包 SHA-256 校验值</summary>
-      <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">文件大小：4713954 字节</p>
-      <code>72c7e43da6991f858d3e373285df594c346cd6f5443a92f001aff1c430a72890</code>
-    </details>
-  </main>
-</body>
-</html>
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fcf1f3"><meta name="referrer" content="no-referrer">
+<title>一番战 3.2 · 家庭学习书桌</title><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="family/install.css">
+<style>body::before{background-image:linear-gradient(to top,#fcf1f3 12%,rgba(252,241,243,.98) 35%,rgba(252,241,243,.55) 65%,transparent),url("student/art/kirino-study.jpg")}details{font-size:12px;color:#684658;margin-top:1em}code{overflow-wrap:anywhere}.actions .web{color:#6f304a;background:white}</style>
+</head><body><main>
+<img alt="" width="52" height="52" src="icon-192.png"><small>一番战 · 家庭版 3.2</small>
+<h1>放学后，回书桌。</h1><p>把老师的通知整理成今天的作业，给自己留一段专心的时间。运动结束后，回到地图看走过的路。</p>
+<div class="actions"><a href="ichiban-3.2.apk" download="一番战家庭版-v3.2.apk">下载安卓公开版 · 小米 / OPPO</a>
+<a class="web" href="student/">打开 iPhone / 网页书桌</a></div>
+<small>家人请扫 Mac 上的「一番战家庭安装卡」，即可打开已接好 DeepSeek 的专属版本。iPhone 在 Safari 中使用，锁屏专注和后台运动服务由安卓安装包提供。</small>
+<details><summary>核对安卓安装包</summary><p>Android 8.0 及以上 · 4.7 MB<br>SHA-256<br><code>751bb45e10d85bdd0d1fa8cd4088b7fe4c0c2a7d6614225b2e1bfd0f03ce55d0</code></p></details>
+</main></body></html>

@@ -28,9 +28,16 @@
     return { origin: url.origin, pin };
   }
 
+  const packagedHome = Bridge.getHomeConnection();
+  if (packagedHome && packagedHome.origin && packagedHome.pin) {
+    Store.saveSettings({householdService:packagedHome});
+  }
+  const home = packagedHome || Store.getSettings().householdService;
+
   function activeServer() {
     const s = Store.getSettings();
     if (s.serverOrigin) return { origin: s.serverOrigin, pin: s.serverPin || "" };
+    if (home && home.origin && home.pin && !s.ignoreHomeServer) return home;
     if (isHostedByFamilyServer()) return { origin: root.location.origin, pin: "" };
     return { origin: "", pin: "" };
   }
@@ -105,14 +112,22 @@
     if (body !== undefined) headers["Content-Type"] = "application/json";
     if (token) headers["Authorization"] = "Bearer " + token;
     const url = (srv.origin === root.location.origin && !Bridge.hasAndroid) ? path : srv.origin + path;
-    const res = await Bridge.httpRequest({
+    const request = {
       url,
       method,
       headers,
       body: body === undefined ? null : JSON.stringify(body),
       pin: srv.pin,
       timeoutMs: path.includes("assistant") ? 42000 : 12000
-    });
+    };
+    let res;
+    try { res = await Bridge.httpRequest(request); }
+    catch (error) {
+      // DNS lookup failure happens before a request can be sent. Retrying a
+      // POST after a timeout could submit a question or a pairing twice.
+      if (srv !== home || !home.ipOrigin || !/resolve host|UnknownHost/i.test(error.message)) throw error;
+      res = await Bridge.httpRequest({...request,url:home.ipOrigin+path,pin:home.ipPin});
+    }
     let data = {};
     try { data = res.body ? JSON.parse(res.body) : {}; } catch (e) {
       if (res.status === 403) throw new Error("该公网入口被防火墙拦截（403），请改用家庭电脑地址或国内可直连服务。");
@@ -121,6 +136,7 @@
     if (res.status < 200 || res.status >= 300) {
       const err = new Error(data.error || "服务请求失败（HTTP " + res.status + "）");
       err.status = res.status;
+      err.code = data.code;
       throw err;
     }
     return data;
@@ -199,11 +215,17 @@
     const fam = Store.getFamily();
     if (!fam || !fam.paired || !fam.token) throw new Error("请先与妈妈完成家庭配对");
     const pts = run.points || [];
+    // Older web runs used a timestamp-based local ID on non-secure HTTP origins.
+    let serverId = run.id;
+    if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(serverId)) {
+      const digest = await sha256Hex("ichiban-run:" + run.id + ":" + run.startedAt);
+      serverId = [digest.slice(0,8),digest.slice(8,12),"5"+digest.slice(13,16),"8"+digest.slice(17,20),digest.slice(20,32)].join("-");
+    }
     for (let i = 0; i < Math.max(1, pts.length); i += 100) {
       await callFamily("/api/runs", {
         method: "POST",
         token: fam.token,
-        body: { id: run.id, startedAt: run.startedAt, endedAt: run.endedAt, points: pts.slice(i, i + 100) }
+        body: { id: serverId, startedAt: run.startedAt, endedAt: run.endedAt, points: pts.slice(i, i + 100) }
       });
     }
   }
@@ -227,51 +249,59 @@
   /* ==================== DeepSeek AI 学习辅导（家庭通道 + 本机直连双通） ==================== */
   const TUTOR_PROMPT = "你是一位温柔耐心的中文家庭作业辅导老师。请用清晰简洁的中文，从学生卡住的步骤开始启发式分步讲解，多给思路提示，不直接甩冗长答案，语气像鼓励人的学姐一样自然。";
 
-  function effectiveAiCredentials() {
-    const s = Store.getSettings();
-    const userKey = (s.deepseekKey || "").trim();
-    if (userKey) return { key: userKey, model: s.deepseekModel || "deepseek-flash", bundled: false };
-    const bundled = Bridge.getBundledAiConfig();
-    if (bundled && bundled.deepseekKey) {
-      return { key: String(bundled.deepseekKey).trim(), model: bundled.deepseekModel || "deepseek-flash", bundled: true };
-    }
-    return { key: "", model: s.deepseekModel || "deepseek-flash", bundled: false };
+  const bundledTutor = Bridge.hasFamilyTutor();
+
+  function aiAccess() {
+    const fam = Store.getFamily();
+    const paired = Boolean(fam && fam.paired);
+    const settings = Store.getSettings();
+    const plan = paired ? fam.plan : settings.localPlan;
+    const blocked = (paired && !plan) || (Store.isStudyWindow(plan) && plan.studyAiAllowed !== true);
+    const channel = paired ? "family" : bundledTutor ? "bundled" : settings.deepseekKey ? "personal" : "none";
+    return { blocked, channel };
   }
 
   async function askDeepSeek(messages) {
-    const fam = Store.getFamily();
-    const srv = activeServer();
-
-    // 1. 若已连接并配对家庭服务，优先走家庭服务通道（受妈妈课表开关管控）
-    if (fam && fam.paired && fam.token && srv.origin) {
-      if (Store.isStudyWindow(fam.plan) && !fam.plan.studyAiAllowed) {
-        throw new Error("当前是妈妈设定的作业时段，家长尚未开放 AI 问答权限。");
+    const { blocked, channel } = aiAccess();
+    if (blocked) throw new Error("妈妈尚未开放作业时段的 AI 问答。");
+    if (channel === "family") {
+      const fam = Store.getFamily();
+      if (!fam.token || !activeServer().origin) throw new Error("请连接家庭服务以核对妈妈的课表。");
+      const options = {method:"POST", token:fam.token, body:{messages}};
+      let data;
+      try { data = await callFamily("/api/assistant", options); }
+      catch (error) {
+        if (error.code !== "HOUSEHOLD_ACTIVATION_REQUIRED") throw error;
+        const deviceId = await sha256Hex("lamp.device.v1:" + fam.token);
+        let proof = Bridge.householdProof(deviceId);
+        const localKey = Store.getSettings().deepseekKey;
+        if (!proof && localKey && root.crypto.subtle) {
+          const encoder = new TextEncoder();
+          const key = await crypto.subtle.importKey("raw",encoder.encode(localKey),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+          proof = hexBytes(new Uint8Array(await crypto.subtle.sign("HMAC",key,encoder.encode("ichiban/household/v1:" + deviceId))));
+        }
+        if (!proof) throw error;
+        await callFamily("/api/assistant/connect",{method:"POST",token:fam.token,body:{proof}});
+        data = await callFamily("/api/assistant",options);
       }
-      const data = await callFamily("/api/assistant", {
-        method: "POST",
-        token: fam.token,
-        body: { messages }
-      });
       return { reply: data.reply, channel: "家庭服务 · DeepSeek" };
     }
 
-    // 2. 否则使用本机/私密预置的 DeepSeek API Key 直接提问（国内三网直连，无需开 Mac！）
-    const cred = effectiveAiCredentials();
-    if (!cred.key) {
-      const err = new Error("NEED_AI_CONFIG");
-      err.code = "NEED_AI_CONFIG";
-      throw err;
+    if (channel === "none") {
+      throw Object.assign(new Error("请用家庭安装卡开通学习助手"), {code: "NEED_AI_CONFIG"});
     }
-
+    const native = channel === "bundled";
+    const settings = Store.getSettings();
+    const model = native ? "deepseek-flash" : (settings.deepseekModel || "deepseek-flash");
+    const headers = { "Content-Type": "application/json" };
+    if (!native) headers.Authorization = "Bearer " + settings.deepseekKey;
     const res = await Bridge.httpRequest({
-      url: "https://api.deepseek.com/chat/completions",
+      url: native ? "ichiban:family-tutor" : "https://api.deepseek.com/chat/completions",
       method: "POST",
-      headers: {
-        "Authorization": "Bearer " + cred.key,
-        "Content-Type": "application/json"
-      },
+      headers,
       body: JSON.stringify({
-        model: cred.model,
+        model,
+        thinking: {type: "disabled"},
         max_tokens: 900,
         stream: false,
         messages: [{ role: "system", content: TUTOR_PROMPT }, ...messages]
@@ -282,14 +312,16 @@
     let data = {};
     try { data = JSON.parse(res.body || "{}"); } catch (e) {}
     if (res.status < 200 || res.status >= 300) {
-      if (res.status === 401) throw new Error("DeepSeek API Key 无效，请在设置中重新核对。");
+      if (res.status === 401) throw new Error("家庭 DeepSeek 凭据已失效，请联系家长更新。");
       if (res.status === 402) throw new Error("DeepSeek 账户余额不足，请充值后再试。");
       if (res.status === 429) throw new Error("提问太快啦，请稍等几秒再试。");
       throw new Error((data.error && data.error.message) || `DeepSeek 返回错误（HTTP ${res.status}）`);
     }
     const reply = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
     if (!reply || !reply.trim()) throw new Error("DeepSeek 没有返回内容，请重试。");
-    return { reply: reply.trim(), channel: cred.bundled ? `家庭直连 · ${cred.model}` : `本机直连 · ${cred.model}` };
+    const now = aiAccess();
+    if (now.blocked || now.channel !== channel) throw new Error("家庭连接或学习权限已改变。");
+    return { reply: reply.trim(), channel: "家庭直连 · " + model };
   }
 
   root.IchibanApi = {
@@ -304,7 +336,7 @@
     uploadRun,
     pushLocation,
     clearLocation,
-    effectiveAiCredentials,
+    aiAccess,
     askDeepSeek
   };
 })(window);

@@ -256,7 +256,7 @@
   const DEFAULT_SETTINGS = {
     guardianPhone: "",
     alarmTime: "",
-    localPlan: { enabled: false, days: [1, 2, 3, 4, 5], start: "19:00", end: "20:00", studyAiAllowed: true, override: null },
+    localPlan: { enabled: false, days: [1, 2, 3, 4, 5], start: "19:00", end: "20:00", studyAiAllowed: false, override: null },
     serverOrigin: "",
     serverPin: "",
     deepseekKey: "",
@@ -279,6 +279,13 @@
       if (legacyAlarm) merged.alarmTime = legacyAlarm;
     }
     return merged;
+  }
+
+  function saveTutorSettings(key, model) {
+    const saved = saveSettings({deepseekKey:key,deepseekModel:model});
+    try {
+      return JSON.parse(root.localStorage.getItem(SETTINGS_KEY)).deepseekKey === saved.deepseekKey;
+    } catch { return false; }
   }
 
   function saveSettings(patch) {
@@ -387,7 +394,7 @@
     subjectClass, parseNotice, EXAMPLE_NOTICE, clampMinutes,
     getDay, saveDay, createTask, getPastUnfinished,
     getHabits, toggleHabit, addHabit, removeHabit,
-    getSettings, saveSettings, addFocusMinutes,
+    getSettings, saveSettings, saveTutorSettings, addFocusMinutes,
     getFamily, saveFamily,
     getRuns, saveRun, deleteRun,
     isStudyWindow, formatPlanSummary, exportBackup

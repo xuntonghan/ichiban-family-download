@@ -8,6 +8,8 @@
   const Api = root.IchibanApi;
   const $ = (id) => document.getElementById(id);
 
+  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+
   const state = {
     role: "student", // student | parent
     tab: "desk",     // desk | tasks | focus | life
@@ -25,7 +27,7 @@
     focusRemainMs: 25 * 60000,
     focusTotalMs: 25 * 60000,
     cinemaPlain: Store.getSettings().focusPlain,
-    cinemaVideoPaused: false,
+    cinemaVideoPaused: motionPreference.matches,
     overlayClockMode: false, // false = countdown if active, true = wall clock
     // AI chat turns
     aiTurns: [],
@@ -42,6 +44,7 @@
     parentRevision: 0,
     parentDevice: null,
     parentMovement: null,
+    incomingPair: "",
     // Toast timer
     toastTimer: null,
     sheetOnClose: null
@@ -162,6 +165,7 @@
   function applyRole(role) {
     state.role = role;
     document.body.dataset.role = role;
+    updatePageScene();
     $("brand-sub").textContent = role === "parent" ? "妈妈的家长手帐" : "妹妹的学习书桌";
     $("role-toggle-label").textContent = role === "parent" ? "妹妹书桌" : "妈妈端";
     $("tabbar-wrap").hidden = role === "parent";
@@ -171,6 +175,7 @@
     $("view-life").hidden = role !== "student" || state.tab !== "life";
     $("view-parent").hidden = role !== "parent";
     window.scrollTo(0, 0);
+    syncInlineCinemaVideo();
     renderAll();
     if (role === "parent") refreshParentCloud();
   }
@@ -195,7 +200,13 @@
     renderAll();
   }
 
+  function updatePageScene() {
+    const scenes = {desk: "desk", tasks: state.tasksSub, focus: state.focusSub, life: state.lifeSub};
+    document.body.dataset.scene = state.role === "parent" ? "parent" : scenes[state.tab];
+  }
+
   function applySubTabs() {
+    updatePageScene();
     // Tasks sub
     $("sub-tasks").hidden = state.tasksSub !== "tasks";
     $("sub-habits").hidden = state.tasksSub !== "habits";
@@ -246,25 +257,11 @@
     $("hero-date-label").textContent = formatDateZh(state.date);
     $("btn-back-today").hidden = state.date === Store.dateKey();
 
-    // Dynamic editorial anime hero art
-    const heroImg = $("hero-art");
-    if (allDone) {
-      heroImg.src = "art/keion-1.jpg";
-      heroImg.classList.remove("kirino-clean");
-      heroImg.style.objectPosition = "48% 36%";
-      $("hero-episode-tag").textContent = "MISSION COMPLETE · 轻音少女";
-      $("desk-title").textContent = "今天作业全部完成";
-      $("desk-subtitle").textContent = "干得漂亮！别忘了去「收书包」核对明天要带的东西。";
-    } else {
-      heroImg.src = "art/kirino-study.jpg";
-      heroImg.classList.add("kirino-clean");
-      heroImg.style.objectPosition = "";
-      $("hero-episode-tag").textContent = "ICHIBAN · 放学书桌";
-      $("desk-title").textContent = state.date === Store.dateKey() ? "今天的书桌" : formatDateZh(state.date);
-      $("desk-subtitle").textContent = total
-        ? `还剩 ${total - done} 项作业 · 预计约 ${remainMins} 分钟`
-        : "还没有录入作业，粘贴老师通知就能一键拆分清单";
-    }
+    document.body.dataset.scene = allDone ? "desk-done" : "desk";
+    $("desk-title").textContent = allDone ? "作业完成啦" : (state.date === Store.dateKey() ? "今天的书桌" : "这一天的书桌");
+    $("desk-subtitle").textContent = allDone ? "收好书包，今天就可以收工了。" : total
+      ? `还剩 ${total - done} 项作业，预计 ${remainMins} 分钟。`
+      : "贴上老师的通知，排好作业。";
 
     $("desk-ratio").textContent = `${done}/${total}`;
     $("desk-focus-mins").textContent = `已专注 ${todayFocus} 分钟`;
@@ -310,12 +307,8 @@
     // Mini tasks preview
     const mini = $("desk-mini-tasks");
     mini.innerHTML = "";
-    if (!tasks.length) {
-      const emptyBtn = makeBtn("＋ 点这里录入今天的作业", "btn-ghost", () => openAddTaskSheet());
-      emptyBtn.style.width = "100%";
-      emptyBtn.style.padding = "12px 0 4px";
-      mini.appendChild(emptyBtn);
-    } else {
+    mini.hidden = !tasks.length;
+    if (tasks.length) {
       tasks.slice(0, 4).forEach((t) => {
         const row = document.createElement("button");
         row.type = "button";
@@ -340,8 +333,9 @@
     const hDone = habits.filter((h) => h.checked).length;
     $("ritual-habit-badge").textContent = `${hDone}/${habits.length}`;
     const dev = Bridge.getDeviceInfo();
-    const alarm = (Bridge.hasAndroid && dev.alarmTime) || settings.alarmTime;
-    $("ritual-alarm-badge").textContent = alarm ? `每天 ${alarm} 提醒` : "点击设定时间";
+    const alarm = Bridge.hasAndroid ? dev.alarmTime : settings.alarmTime;
+    const blocked = Bridge.hasAndroid && alarm && dev.alarmAvailable === false;
+    $("ritual-alarm-badge").textContent = blocked ? "系统通知已关闭" : alarm ? `每天 ${alarm} 提醒` : "点击设定时间";
   }
 
   /* ==================== Render: Tasks & Habits ==================== */
@@ -388,7 +382,6 @@
       const empty = document.createElement("article");
       empty.className = "empty-panel";
       empty.innerHTML = `
-        <img class="empty-panel-art" src="art/haruhi-1.jpg" alt="凉宫春日">
         <div class="empty-panel-body">
           <h3>粘贴老师的作业通知</h3>
           <p>直接复制微信群里的文字贴进来，会自动识别语文、数学、英语等科目并估算时间。</p>
@@ -447,7 +440,9 @@
     const habits = Store.getHabits(state.date);
     const hDone = habits.filter((h) => h.checked).length;
     $("habits-count-badge").textContent = `${hDone} / ${habits.length}`;
-    $("habits-scene-img").src = (habits.length && hDone === habits.length) ? "art/bocchi-3.jpg" : "art/keion-2.jpg";
+    if (state.role === "student" && state.tab === "tasks" && state.tasksSub === "habits") {
+      document.body.dataset.scene = habits.length && hDone === habits.length ? "habits-done" : "habits";
+    }
 
     const hList = $("habits-list");
     hList.innerHTML = "";
@@ -791,7 +786,7 @@
 
     // Inline Cinema mode styling
     $("inline-cinema-stage").hidden = state.cinemaPlain;
-    $("inline-cinema-perfs").hidden = state.cinemaPlain;
+    document.body.classList.toggle("plain-clock", state.cinemaPlain);
     $("btn-inline-pause-video").hidden = state.cinemaPlain;
     $("btn-inline-pause-video").textContent = state.cinemaVideoPaused ? "播放画面" : "暂停画面";
     $("btn-inline-mode-anime").classList.toggle("active", !state.cinemaPlain);
@@ -822,8 +817,7 @@
         $("overlay-sub").textContent = `${dateLine} · 北京时间`;
         $("btn-overlay-pause-timer").hidden = !state.focusRunning;
       }
-      const { plan } = effectivePlan();
-      $("btn-overlay-ai").hidden = !(plan && plan.studyAiAllowed) && !Store.getSettings().deepseekKey;
+      $("btn-overlay-ai").hidden = Api.aiAccess().blocked;
     }
   }
 
@@ -836,6 +830,14 @@
     const shouldPlay2 = !$("cinema-overlay").hidden && !state.cinemaPlain && !state.cinemaVideoPaused;
     if (shouldPlay2) v2.play().catch(() => {}); else v2.pause();
   }
+
+  function followMotionPreference(event) {
+    state.cinemaVideoPaused = event.matches;
+    renderFocus();
+    syncInlineCinemaVideo();
+  }
+  if (motionPreference.addEventListener) motionPreference.addEventListener("change", followMotionPreference);
+  else motionPreference.addListener(followMotionPreference);
 
   function openCinemaOverlay(preferClock = false) {
     state.overlayClockMode = preferClock;
@@ -853,21 +855,16 @@
   }
 
   /* ==================== DeepSeek AI Tutor ==================== */
-  function renderAi() {
-    const fam = Store.getFamily();
-    const cred = Api.effectiveAiCredentials();
-    const status = $("ai-channel-status");
-    if (fam && fam.paired && Api.activeServer().origin) {
-      const blocked = Store.isStudyWindow(fam.plan) && !fam.plan.studyAiAllowed;
-      status.textContent = blocked ? "当前作业时段妈妈未开放 AI" : "已通过家庭服务连接 DeepSeek";
-    } else if (cred.key) {
-      status.textContent = cred.bundled
-        ? `家庭私密直连已就绪 · ${cred.model}（直接发问）`
-        : `本机直连已就绪 · ${cred.model}（无需开电脑）`;
-    } else {
-      status.textContent = "未配置密钥 · 扫 Mac 私密二维码或点「配置」填入 Key";
-    }
+  function aiStatus(access) {
+    if (access.blocked) return "作业时段 · 妈妈尚未开放问答";
+    if (access.channel === "family") return "问答通过家庭服务发送";
+    if (access.channel !== "none") return "家庭 DeepSeek 已就绪";
+    return "从家庭安装卡开通问答";
+  }
 
+  function renderAi() {
+    const access = Api.aiAccess();
+    $("ai-channel-status").textContent = aiStatus(access);
     const box = $("ai-messages");
     box.innerHTML = "";
     if (!state.aiTurns.length) {
@@ -890,50 +887,23 @@
       box.appendChild(wait);
     }
     box.scrollTop = box.scrollHeight;
-    $("ai-send-btn").disabled = state.aiBusy;
+    $("ai-send-btn").disabled = state.aiBusy || access.blocked;
+    $("ai-input").disabled = access.blocked;
+    document.querySelectorAll("#ai-prompts button").forEach(b => { b.disabled = access.blocked || state.aiBusy; });
   }
 
   function openAiConfigSheet() {
-    const s = Store.getSettings();
-    openSheet("DeepSeek 学习助手配置", "haruhi-1", (body) => {
-      const form = document.createElement("form");
-      form.innerHTML = `
-        <p class="card-meta" style="margin-bottom:10px">支持两种方式：已配对家庭服务时自动走妈妈的家庭服务器；未连家庭服务时，填入自己的 DeepSeek API Key 即可在小米/OPPO 安卓版直接提问。</p>
-        <label class="field">
-          <span class="field-label">本机 DeepSeek API Key（仅存本机）</span>
-          <input class="input" id="cfg-ds-key" type="password" autocomplete="off" placeholder="sk-..." value="${esc(s.deepseekKey || "")}">
-        </label>
-        <label class="field">
-          <span class="field-label">模型名称</span>
-          <select class="select" id="cfg-ds-model">
-            <option value="deepseek-flash" ${s.deepseekModel === "deepseek-flash" ? "selected" : ""}>deepseek-flash（2026 官方推荐 · 极速）</option>
-            <option value="deepseek-v4-pro" ${s.deepseekModel === "deepseek-v4-pro" ? "selected" : ""}>deepseek-v4-pro（深度推理讲解）</option>
-          </select>
-        </label>
-      `;
-      const row = document.createElement("div");
-      row.className = "sheet-actions";
-      row.append(
-        makeBtn("清空对话", "btn btn-outline btn-sm", () => { state.aiTurns = []; renderAi(); closeSheet(); toast("已清空当前问答记录"); }),
-        makeBtn("清除密钥", "btn btn-danger btn-sm", () => { Store.saveSettings({ deepseekKey: "" }); renderAi(); closeSheet(); toast("已清除本机密钥"); })
-      );
-      const submit = document.createElement("button");
-      submit.type = "submit";
-      submit.className = "btn btn-primary btn-block";
-      submit.style.marginTop = "10px";
-      submit.textContent = "保存配置";
-      form.append(row, submit);
-      form.addEventListener("submit", (e) => {
-        e.preventDefault();
-        Store.saveSettings({
-          deepseekKey: $("cfg-ds-key").value.trim(),
-          deepseekModel: $("cfg-ds-model").value
-        });
-        closeSheet();
-        renderAll();
-        toast("DeepSeek 配置已保存，现在可以直接提问了");
-      });
-      body.appendChild(form);
+    const access = Api.aiAccess();
+    openSheet("学习助手", "haruhi-1", (body) => {
+      const info = document.createElement("p");
+      info.className = "card-meta";
+      info.textContent = access.channel === "none"
+        ? "用手机扫 Mac 上的「一番战家庭安装卡」。安卓下载安装包，iPhone 点「打开我的书桌」。已经与妈妈配对的手机也可以通过家庭服务提问。"
+        : aiStatus(access) + "。你发送的问题和最近几轮对话会交给 DeepSeek。";
+      body.appendChild(info);
+      if (state.aiTurns.length) body.appendChild(makeBtn("清空这次对话", "btn btn-outline btn-block", () => {
+        state.aiTurns = []; renderAi(); closeSheet();
+      }));
     });
   }
 
@@ -952,7 +922,7 @@
       state.aiTurns.pop();
       $("ai-input").value = q;
       if (e.code === "NEED_AI_CONFIG") {
-        toast("请先配置本机 DeepSeek Key，或连接家庭服务");
+        toast("打开家庭安装卡即可开通问答");
         openAiConfigSheet();
       } else {
         toast(e.message || "暂时没有收到回答，请稍后再试");
@@ -1016,7 +986,11 @@
     const nativeRuns = (native && Array.isArray(native.history)) ? native.history : [];
     const byId = new Map();
     nativeRuns.forEach((r) => byId.set(r.id, r));
-    webRuns.forEach((r) => { if (!byId.has(r.id)) byId.set(r.id, r); });
+    webRuns.forEach((r) => {
+      const nativeRun = byId.get(r.id);
+      if (!nativeRun) byId.set(r.id, r);
+      else if (r.uploaded) nativeRun.uploaded = true;
+    });
     return Array.from(byId.values()).sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0));
   }
 
@@ -1049,7 +1023,7 @@
       ? "正在向妈妈共享实时位置 · 点此停止"
       : (paired ? "向妈妈共享实时位置（当前关闭）" : "连接家庭服务后可向妈妈共享实时位置");
 
-    MapView.render($("run-track-map"), snap.points, { ended: !snap.active, indoor: snap.indoor });
+    MapView.render($("run-track-map"), snap.points, { id:snap.startedAt, active:snap.active, ended:!snap.active, indoor:snap.indoor });
 
     // History list
     const list = getCombinedRuns();
@@ -1101,8 +1075,6 @@
     }
     if (Bridge.hasAndroid) {
       Bridge.startNativeRun(indoor);
-      setTimeout(renderRun, 300);
-      toast(indoor ? "已开始室内自由计时跑" : "已启动户外 GPS 跑步记录");
       return;
     }
     // Web / iPhone Safari flow
@@ -1144,8 +1116,6 @@
   function stopRunFlow() {
     if (Bridge.hasAndroid) {
       Bridge.stopNativeRun();
-      setTimeout(renderRun, 350);
-      toast("本次运动已结束并保存");
       return;
     }
     if (state.webGeoWatch != null) {
@@ -1181,8 +1151,8 @@
       $("btn-fam-pair").hidden = false;
       $("btn-fam-unpair").hidden = Boolean(!fam);
     } else {
-      $("fam-status-title").textContent = "独立本机模式（全功能可用）";
-      $("fam-status-desc").textContent = "所有作业、专注、动画时钟、跑步和本机 AI 都可独立使用。需要跨手机同步妈妈课表时，点击下方填入家庭服务地址。";
+      $("fam-status-title").textContent = "本机书桌";
+      $("fam-status-desc").textContent = "作业和跑步记录保存在这台手机上。连接家庭服务后可以同步妈妈的课表。";
       $("btn-fam-pair").hidden = false;
       $("btn-fam-unpair").hidden = true;
     }
@@ -1190,48 +1160,47 @@
     // Android Guard Card
     $("android-guard-card").hidden = !Bridge.hasAndroid;
     if (Bridge.hasAndroid) {
-      $("guard-brand-title").textContent = `${dev.brand || "安卓"} 强力学习锁`;
+      $("guard-brand-title").textContent = `${dev.brand || "安卓"} 学习守护`;
       const bothReady = Boolean(dev.overlayGranted && dev.accessibilityOn);
       const pill = $("guard-ready-pill");
       pill.textContent = dev.quickLockRemainSec > 0
         ? `试锁中 ${dev.quickLockRemainSec}s`
-        : (bothReady ? "锁机已就绪 ✓" : "还差权限");
+        : (bothReady ? "跨应用守护已开启" : "跨应用守护未开启");
       pill.className = "state-tag " + (bothReady ? "done" : "help");
       $("btn-guard-test-lock").textContent = dev.quickLockRemainSec > 0
         ? `停止试锁（剩 ${dev.quickLockRemainSec}s）`
-        : "立即试锁 20 秒";
+        : "体验 20 秒";
       $("guard-strict-toggle").checked = Boolean(dev.strictMode);
       $("guard-mode-desc").textContent = dev.strictMode
-        ? "除一番战与电话外，学习时段自动拦截所有其他软件"
-        : `仅拦截下方黑名单勾选的 ${dev.blockedAppCount || 0} 个娱乐应用`;
+        ? "学习时段限制其他应用，并保留打电话入口。"
+        : `学习时段限制已选择的 ${dev.blockedAppCount || 0} 个娱乐应用`;
       $("guard-overlay-sub").textContent = dev.overlayGranted
-        ? "✓ 已开启 · 可在抖音/微信上层直接弹出全屏锁屏罩"
+        ? "已允许在其他应用上显示专注页"
         : "未开启 · 点击授权「显示在其他应用上层」";
       $("guard-a11y-sub").textContent = dev.accessibilityOn
-        ? "✓ 已开启 · 实时监测并在学习时段拦截娱乐软件"
+        ? "已开启学习时段的跨应用提醒"
         : "未开启 · 点此进入「已下载的应用 → 一番战 · 学习守护」";
       $("guard-popup-sub").textContent = dev.isXiaomi
-        ? "小米澎湃 OS 必看：请开启「后台弹出界面」和「显示悬浮窗」"
+        ? "查看小米系统的后台弹出权限"
         : "进入本应用权限页检查后台弹出与悬浮窗开关";
-      $("guard-apps-sub").textContent = `关闭全机锁时生效 · 已选 ${dev.blockedAppCount || 0} 个应用`;
+      $("guard-apps-sub").textContent = `关闭「限制其他应用」时生效 · 已选 ${dev.blockedAppCount || 0} 个应用`;
       $("guard-pause-title").textContent = dev.pausedBlocking ? "恢复本机应用限制" : "暂停本机应用限制";
-      $("guard-power-sub").textContent = dev.batteryExempt ? "✓ 已放宽电池优化 · 锁屏更稳定" : "建议设为「无限制」以防锁屏被系统杀后台";
+      $("guard-power-sub").textContent = dev.batteryExempt ? "已允许后台运行" : "查看此设备的电池策略";
       $("guard-perms-sub").textContent = `通知：${dev.notifications ? "已允许" : "未允许"} · 定位：${dev.location ? "已允许" : "未允许"}`;
     }
 
     // More settings subtitles
-    const cred = Api.effectiveAiCredentials();
-    $("more-ai-sub").textContent = (fam && fam.paired) ? "已连接家庭服务通道" : (cred.key ? (cred.bundled ? `已内置家庭直连（${cred.model}）` : `已配置本机密钥（${cred.model}）`) : "扫码一键导入或点击手动填入 Key");
+    $("more-ai-sub").textContent = aiStatus(Api.aiAccess());
     const phone = effectiveGuardianPhone();
     $("more-phone-sub").textContent = phone ? `当前号码：${phone}` : "未设置（点击填写）";
     $("more-pin-sub").textContent = s.parentPin ? "已开启 4 位密码保护（防自行解锁）" : "未开启（建议开启，防锁机被自行解除）";
-    $("device-footer-info").textContent = `一番战家庭版 3.1 · 当前环境：${dev.brand || "现代浏览器"}`;
+    $("device-footer-info").textContent = `一番战家庭版 3.2 · 当前环境：${dev.brand || "现代浏览器"}`;
   }
 
   /* ==================== Sheets: Alarm, Local Plan, Server, Pair, Phone, PIN, Gift, Credits ==================== */
   function openAlarmSheet() {
     const dev = Bridge.getDeviceInfo();
-    const saved = (Bridge.hasAndroid && dev.alarmTime) || Store.getSettings().alarmTime || "";
+    const saved = (Bridge.hasAndroid ? dev.alarmTime : Store.getSettings().alarmTime) || "";
     openSheet("每日作业提醒", "haruhi-2", (body) => {
       const form = document.createElement("form");
       form.innerHTML = `
@@ -1259,7 +1228,7 @@
         Bridge.setDailyAlarm(t);
         closeSheet();
         renderAll();
-        toast(`已开启每日 ${t} 提醒`);
+        if (!Bridge.hasAndroid) toast(`已开启每日 ${t} 提醒`);
       });
       body.appendChild(form);
       if (!Bridge.hasAndroid) {
@@ -1272,6 +1241,7 @@
   }
 
   function openServerConfigSheet(prefill = "") {
+    if (Store.getFamily()?.paired) { toast("更换服务前，请先解除当前配对"); return; }
     const cur = Api.activeServer();
     const initial = prefill || (cur.origin ? cur.origin + (cur.pin ? "/#pin=" + cur.pin : "") : "");
     openSheet("配置家庭服务地址", "eupho-2", (body) => {
@@ -1287,7 +1257,7 @@
       const row = document.createElement("div");
       row.className = "sheet-actions";
       row.appendChild(makeBtn("恢复独立本机", "btn btn-outline btn-sm", () => {
-        Store.saveSettings({ serverOrigin: "", serverPin: "" });
+        Store.saveSettings({ serverOrigin: "", serverPin: "", ignoreHomeServer: true });
         closeSheet();
         renderAll();
         toast("已切换回独立本机模式");
@@ -1306,8 +1276,14 @@
         testBtn.disabled = true;
         $("sh-srv-msg").textContent = "正在连通测试…";
         try {
+          const target = Api.parseServerAddress(raw);
+          if (!Bridge.hasAndroid && target.origin !== location.origin) {
+            if (!target.origin.startsWith("https://")) throw new Error("请使用家庭服务的 HTTPS 地址");
+            location.assign(target.origin + "/#parent");
+            return;
+          }
           const parsed = await Api.probeServer(raw);
-          Store.saveSettings({ serverOrigin: parsed.origin, serverPin: parsed.pin });
+          Store.saveSettings({ serverOrigin: parsed.origin, serverPin: parsed.pin, ignoreHomeServer: false });
           closeSheet();
           renderAll();
           toast("家庭服务验证成功！现在可以生成配对码或登录妈妈端");
@@ -1400,7 +1376,7 @@
       form.innerHTML = `
         <label class="field">
           <span class="field-label">设置 4 位数字密码（留空可关闭）</span>
-          <input class="input tnum" id="sh-pin" type="password" inputmode="numeric" maxlength="4" pattern="\\d{4}" placeholder="4 位数字，例如 1234" value="${esc(cur)}">
+          <input class="input tnum" id="sh-pin" type="password" inputmode="numeric" maxlength="4" pattern="\\d{4}" placeholder="4 位数字，例如 1234" value="">
         </label>
         <div class="sheet-actions">
           ${cur ? '<button type="button" class="btn btn-danger btn-sm" id="sh-pin-off">关闭密码</button>' : ''}
@@ -1460,9 +1436,9 @@
     openSheet("锁屏保活与系统设置", "keion-2", (body) => {
       const p = document.createElement("p");
       p.className = "card-meta";
-      p.textContent = Bridge.isOppo
+      p.textContent = dev.isOppo
         ? "OPPO / ColorOS：可在应用信息的「耗电管理」中允许后台运行，减少锁屏时跑步轨迹和作业提醒被系统中断。"
-        : "小米澎湃 OS / MIUI：建议将本应用的省电策略设为「无限制」，并按需允许后台自启动，保证熄屏跑步轨迹连贯。";
+        : "小米澎湃 OS / MIUI：建议将本应用的省电策略设为「无限制」，并按需允许后台自启动，减少熄屏时运动记录中断。";
       body.appendChild(p);
       body.appendChild(makeBtn(dev.batteryExempt ? "✓ 已放宽 Android 电池优化" : "一键申请放宽电池优化", "btn btn-primary btn-block", () => Bridge.requestBatteryExempt()));
       body.appendChild(makeBtn("打开厂商省电策略页", "btn btn-soft btn-block", () => Bridge.openPowerSettings()));
@@ -1566,27 +1542,27 @@
   }
 
   async function saveParentPlanPatch(nextPlan) {
-    // Always save locally so single-device works immediately
-    Store.saveSettings({ localPlan: nextPlan, guardianPhone: nextPlan.guardianPhone || "" });
-    Bridge.syncPlanToNative(nextPlan, Boolean(Store.getFamily() && Store.getFamily().paired), Api.activeServer().origin, Api.activeServer().pin, (Store.getFamily() && Store.getFamily().token) || "");
-    // If logged in + paired on cloud server, push remotely too
+    const fam = Store.getFamily();
     if (state.parentUser && state.parentDevice && Api.activeServer().origin) {
       try {
         const res = await Api.callFamily("/api/plan", {
-          method: "PUT",
-          body: { revision: state.parentRevision, plan: nextPlan }
+          method: "PUT", body: {revision:state.parentRevision, plan:nextPlan}
         });
         state.parentRevision = res.revision;
         state.parentPlan = res.plan;
         state.parentDevice = res.device;
-        toast("课表已保存并同步到妹妹的手机");
-        renderParent();
-        return;
+        if (fam && fam.paired) await Api.syncDevice();
+        toast("家庭课表已保存，妹妹的手机将在下次联网同步时应用");
       } catch (err) {
-        toast("本机已保存，云端同步失败：" + err.message);
+        toast(err.message || "家庭课表未能保存");
       }
+    } else if (fam && fam.paired) {
+      toast("请用已绑定的妈妈账号登录后修改课表");
     } else {
-      toast("课表设置已保存并立即生效");
+      Store.saveSettings({localPlan:nextPlan, guardianPhone:nextPlan.guardianPhone || ""});
+      const srv = Api.activeServer();
+      Bridge.syncPlanToNative(nextPlan, false, srv.origin, srv.pin, (fam && fam.token) || "");
+      toast("课表已保存到这台设备");
     }
     renderAll();
   }
@@ -1595,13 +1571,13 @@
     if (!Api.activeServer().origin) { renderParentCloudBox(); return; }
     try {
       const acc = await Api.callFamily("/api/account");
-      state.parentUser = acc.authenticated ? acc.username : null;
+      state.parentUser = acc.username || null;
       if (state.parentUser && acc.paired) {
         const planRes = await Api.callFamily("/api/plan");
         state.parentRevision = planRes.revision;
         state.parentPlan = planRes.plan;
         state.parentDevice = planRes.device;
-        try { state.parentMovement = await Api.callFamily("/api/movement"); } catch (e) {}
+        try { state.parentMovement = await Api.callFamily("/api/movement"); } catch (e) { state.parentMovement = null; }
       } else {
         state.parentPlan = null;
         state.parentDevice = null;
@@ -1609,19 +1585,83 @@
       }
     } catch (e) {
       state.parentUser = null;
+      state.parentPlan = null;
+      state.parentDevice = null;
+      state.parentMovement = null;
     }
     renderParent();
   }
 
+  function appendParentMovement(box, movement) {
+    const loc = movement && movement.location;
+    const runs = movement && Array.isArray(movement.runs) ? movement.runs : [];
+    const note = document.createElement("p");
+    note.className = "card-meta";
+    box.appendChild(note);
+    if (!loc && !runs.length) {
+      note.textContent = movement ? "妹妹还没有分享位置或跑步记录。" : "运动记录未能加载，可刷新再试。";
+      return;
+    }
+    const picker = document.createElement("select");
+    picker.className = "input";
+    picker.setAttribute("aria-label", "选择位置或跑步记录");
+    const field = document.createElement("label");
+    field.className = "field family-run-list";
+    const label = document.createElement("span");
+    label.className = "field-label";
+    label.textContent = "妹妹分享的运动";
+    field.append(label, picker);
+    box.insertBefore(field, note);
+    if (loc) picker.add(new Option("最近共享的位置", ""));
+    for (const run of runs) {
+      const time = new Date(run.startedAt).toLocaleString("zh-CN", {month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit"});
+      picker.add(new Option(time + " · " + (Number(run.distanceMeters || 0)/1000).toFixed(2) + " 公里", run.id));
+    }
+    const holder = document.createElement("div");
+    holder.className = "track-map-box family-track-map";
+    holder.style.marginBottom = "10px";
+    box.appendChild(holder);
+    let request = 0;
+    async function showSelection() {
+      const ticket = ++request;
+      const id = picker.value;
+      if (!id && loc) {
+        note.textContent = "采样时间 " + new Date(loc.at).toLocaleString("zh-CN") + " · 定位精度约 " + Math.round(loc.accuracy) + " 米";
+        holder.hidden = false;
+        MapView.render(holder, [loc], {id:"shared-location", ended:false, parent:true});
+        return;
+      }
+      holder.hidden = true;
+      note.textContent = "正在读取路线…";
+      try {
+        const run = await Api.callFamily("/api/runs/" + encodeURIComponent(id));
+        if (!holder.isConnected || request !== ticket) return;
+        const sec = Math.max(0, Math.floor(((run.endedAt || run.lastAt || run.startedAt) - run.startedAt) / 1000));
+        const distance = Number(run.distanceMeters || 0);
+        note.textContent = (distance/1000).toFixed(2) + " 公里 · " + Math.floor(sec/60) + " 分 " + (sec%60) + " 秒 · " +
+          (sec ? distance/sec*3.6 : 0).toFixed(1) + " km/h";
+        if (!run.points || !run.points.length) { note.textContent += " · 无定位点"; return; }
+        holder.hidden = false;
+        MapView.render(holder, run.points, {id:run.id, ended:!!run.endedAt, parent:true});
+      } catch (err) {
+        if (holder.isConnected && ticket === request) note.textContent = err.message || "路线读取失败，可刷新再试。";
+      }
+    }
+    picker.addEventListener("change", showSelection);
+    showSelection();
+  }
+
   function renderParentCloudBox() {
     const box = $("parent-cloud-box");
+    const oldMap = box.querySelector(".family-track-map");
+    if (oldMap) MapView.destroy(oldMap);
     box.innerHTML = "";
     const srv = Api.activeServer();
     if (!srv.origin) {
       box.innerHTML = `
-        <div class="card-kicker">CLOUD / LAN SYNC</div>
+
         <h2 class="card-title" style="margin:4px 0 8px">尚未连接家庭服务</h2>
-        <p class="card-meta" style="margin-bottom:12px">本机单机模式下所有功能已可用。如需跨两台手机远程同步课表与查看妹妹运动轨迹，请先配置家庭服务地址。</p>
+        <p class="card-meta" style="margin-bottom:12px">连接家庭服务后，妈妈可在自己的手机上改课表、看妹妹分享的运动记录。</p>
       `;
       box.appendChild(makeBtn("配置家庭服务地址", "btn btn-primary btn-block", () => openServerConfigSheet()));
       return;
@@ -1631,18 +1671,19 @@
       let registerMode = false;
       const wrap = document.createElement("div");
       wrap.innerHTML = `
-        <div class="card-kicker">PARENT ACCOUNT</div>
+
         <h2 class="card-title" style="margin:4px 0 6px" id="p-auth-title">登录家长账号</h2>
         <p class="card-meta" style="margin-bottom:12px">当前服务：${esc(srv.origin)}</p>
         <form id="p-auth-form">
-          <label class="field"><span class="field-label">用户名（4-40 位字母或数字）</span><input class="input" id="p-user" minlength="4" maxlength="40" required></label>
-          <label class="field"><span class="field-label">密码</span><input class="input" id="p-pass" type="password" minlength="6" required></label>
+          <label class="field"><span class="field-label">用户名（4-40 位字母或数字）</span><input class="input" id="p-user" autocomplete="username" autocapitalize="none" minlength="4" maxlength="40" required></label>
+          <label class="field"><span class="field-label">密码</span><input class="input" id="p-pass" type="password" autocomplete="current-password" minlength="10" maxlength="128" required></label>
           <button type="submit" class="btn btn-primary btn-block" id="p-auth-submit">登录</button>
         </form>
       `;
       const toggle = makeBtn("还没有账号？注册家长账号", "btn-ghost btn-block", () => {
         registerMode = !registerMode;
         $("p-auth-title").textContent = registerMode ? "注册家长账号" : "登录家长账号";
+        $("p-pass").autocomplete = registerMode ? "new-password" : "current-password";
         $("p-auth-submit").textContent = registerMode ? "注册并登录" : "登录";
         toggle.textContent = registerMode ? "已有账号？返回登录" : "还没有账号？注册家长账号";
       });
@@ -1666,7 +1707,7 @@
     // Logged in
     const head = document.createElement("div");
     head.className = "card-head";
-    head.innerHTML = `<div><div class="card-kicker">LOGGED IN</div><h2 class="card-title">账号：${esc(state.parentUser)}</h2></div>`;
+    head.innerHTML = `<div><h2 class="card-title">账号：${esc(state.parentUser)}</h2></div>`;
     head.appendChild(makeBtn("退出登录", "btn btn-outline btn-sm", async () => {
       try { await Api.callFamily("/api/accounts/logout", { method: "POST" }); } catch (e) {}
       state.parentUser = null; state.parentPlan = null; state.parentDevice = null;
@@ -1681,6 +1722,7 @@
         <label class="field"><span class="field-label">32 位配对码或分享链接</span><input class="input" id="p-pair-input" required placeholder="粘贴配对码"></label>
         <button type="submit" class="btn btn-primary btn-block">绑定妹妹手机</button>
       `;
+      pairForm.querySelector("#p-pair-input").value = state.incomingPair;
       pairForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         let raw = $("p-pair-input").value.trim();
@@ -1688,6 +1730,7 @@
         if (!m) { toast("请粘贴有效的 32 位配对码"); return; }
         try {
           await Api.callFamily("/api/pair", { method: "POST", body: { code: m[1] } });
+          state.incomingPair = "";
           toast("绑定成功！");
           refreshParentCloud();
         } catch (err) { toast(err.message); }
@@ -1701,14 +1744,7 @@
       info.textContent = `妹妹设备已绑定 · 最后同步 ${seen} · 课表版本 v${state.parentRevision}`;
       box.appendChild(info);
 
-      if (state.parentMovement && state.parentMovement.location) {
-        const loc = state.parentMovement.location;
-        const mapHolder = document.createElement("div");
-        mapHolder.className = "track-map-box";
-        mapHolder.style.marginBottom = "10px";
-        box.appendChild(mapHolder);
-        MapView.render(mapHolder, [loc], { ended: false });
-      }
+      appendParentMovement(box, state.parentMovement);
       const actions = document.createElement("div");
       actions.style.display = "flex";
       actions.style.gap = "8px";
@@ -1769,6 +1805,11 @@
     if (state.role === "student" && state.tab === "life" && state.lifeSub === "run") {
       const snap = activeRunSnapshot();
       if (snap.active) renderRun();
+    }
+
+    if (state.tab === "focus" && state.focusSub === "ai") {
+      const blocked = Boolean(Api.aiAccess().blocked);
+      if ($("ai-input").disabled !== blocked) renderAi();
     }
 
     // 3. Web foreground daily alarm check
@@ -1936,14 +1977,12 @@
       if (snap.sharing) {
         if (Bridge.hasAndroid) Bridge.toggleNativeShare(false);
         else { state.webSharing = false; Api.clearLocation(++state.locSeq).catch(() => {}); }
-        setTimeout(renderRun, 250);
-        toast("已停止向妈妈共享实时位置");
+        if (!Bridge.hasAndroid) { renderRun(); toast("已停止向妈妈共享实时位置"); }
       } else {
         confirmSheet("持续向妈妈共享位置？", "开启后妈妈能在家长手帐看到你的最近位置，你可以随时一键停止。", "同意并开启", () => {
           if (Bridge.hasAndroid) Bridge.toggleNativeShare(true);
           else state.webSharing = true;
-          setTimeout(renderRun, 250);
-          toast("已开启实时位置共享");
+          if (!Bridge.hasAndroid) { renderRun(); toast("已开启实时位置共享"); }
         });
       }
     });
@@ -1951,14 +1990,14 @@
     // Family & Guard controls
     $("btn-fam-server").addEventListener("click", () => openServerConfigSheet());
     $("btn-fam-pair").addEventListener("click", openPairCodeSheet);
-    $("btn-local-plan").addEventListener("click", () => { applyRole("parent"); state.parentTab = "schedule"; applySubTabs(); renderParent(); });
-    $("btn-fam-unpair").addEventListener("click", () => {
+    $("btn-local-plan").addEventListener("click", () => { state.parentTab = "schedule"; applySubTabs(); setRole("parent"); });
+    $("btn-fam-unpair").addEventListener("click", () => requireParentGuard(() => {
       confirmSheet("解除家庭配对？", "会停止与妈妈端的同步，但保留你在本机记录的所有作业和习惯。", "确认解除", async () => {
         await Api.unpairDevice();
         renderAll();
         toast("已解除配对，回到独立本机模式");
       }, true);
-    });
+    }));
 
     function requireParentGuard(action) {
       const pin = Store.getSettings().parentPin;
@@ -2003,7 +2042,7 @@
     $("more-open-parent").addEventListener("click", () => setRole("parent"));
     $("more-ai-key").addEventListener("click", openAiConfigSheet);
     $("more-guardian-phone").addEventListener("click", openGuardianPhoneSheet);
-    $("more-parent-pin").addEventListener("click", openPinSetupSheet);
+    $("more-parent-pin").addEventListener("click", () => requireParentGuard(openPinSetupSheet));
     $("more-export").addEventListener("click", () => {
       const json = Store.exportBackup();
       const blob = new Blob([json], { type: "application/json;charset=utf-8" });
@@ -2136,12 +2175,17 @@
     const ok = applySetupPayload(hash.slice("ichiban-setup=".length));
     try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
     if (ok) switchTab("focus", "ai");
-  } else if (hash.startsWith("pair=")) {
-    applyRole("parent");
+  } else if (/^pair=[a-f0-9]{32}$/i.test(hash)) {
+    state.incomingPair = hash.slice(5);
+    history.replaceState(null, "", location.pathname + location.search);
     state.parentTab = "cloud";
+    setRole("parent");
     applySubTabs();
   } else if (hash === "parent" || window.location.pathname.startsWith("/xiaomi")) {
-    applyRole("parent");
+    setRole("parent");
+  } else if (hash === "tutor") {
+    switchTab("focus", "ai");
+    history.replaceState(null, "", location.pathname + location.search);
   }
   const pendingConnect = Bridge.consumePendingConnect();
   if (pendingConnect) setTimeout(() => openServerConfigSheet(pendingConnect), 300);

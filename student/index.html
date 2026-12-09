@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
-  <meta name="theme-color" content="#FAF7F5">
+  <meta name="theme-color" content="#fff4f5">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="一番战">
@@ -15,8 +15,11 @@
   <link rel="apple-touch-icon" href="brand/icon-192.png">
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="maps/vendor/leaflet.css">
+  <link rel="stylesheet" href="maps/map.css">
 </head>
-<body data-role="student">
+<body data-role="student" data-scene="desk">
+  <div class="page-scene" aria-hidden="true"></div>
   <!-- Inline SVG Symbol Sprite (Zero Extra Requests) -->
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
     <symbol id="ic-desk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/></symbol>
@@ -70,45 +73,30 @@
     <main class="main-body" id="main-body">
       <!-- ==================== STUDENT TAB 1: 书桌 ==================== -->
       <section class="view-section" id="view-desk">
-        <article class="editorial-hero">
-          <div class="hero-stage">
-            <img id="hero-art" src="art/kirino-study.jpg" alt="放学后的书桌" style="object-position: 50% 22%;">
-            <span class="hero-stage-badge" id="hero-episode-tag">ICHIBAN · DESK</span>
-            <label class="hero-stage-date tnum">
-              <span id="hero-date-label">今天</span> ▾
-              <input type="date" id="global-date" aria-label="切换日期">
-            </label>
+        <header class="desk-intro">
+          <label class="scene-date tnum">
+            <svg aria-hidden="true"><use href="#ic-cal"/></svg>
+            <span id="hero-date-label">今天</span><span aria-hidden="true">⌄</span>
+            <input type="date" id="global-date" aria-label="切换书桌日期">
+          </label>
+          <h1 class="scene-title" id="desk-title">今天的书桌</h1>
+          <p class="scene-subtitle" id="desk-subtitle">贴上老师的通知，排好作业。</p>
+          <div class="desk-summary">
+            <span class="desk-count">作业完成 <strong class="tnum" id="desk-ratio">0/0</strong></span>
+            <span class="progress-track" aria-hidden="true"><span class="progress-fill" id="desk-progress"></span></span>
+            <span class="tnum" id="desk-focus-mins">已专注 0 分钟</span>
           </div>
-          <div class="hero-body">
-            <div class="hero-headline-row">
-              <div>
-                <h1 class="hero-title" id="desk-title">放学书桌</h1>
-                <p class="hero-subtitle" id="desk-subtitle">离线即可记作业、开专注、设提醒</p>
-              </div>
-              <div class="hero-ratio">
-                <strong class="tnum" id="desk-ratio">0/0</strong>
-                <span id="desk-focus-mins" class="tnum">今日专注 0 分钟</span>
-              </div>
-            </div>
-            <div class="progress-track" aria-hidden="true">
-              <div class="progress-fill" id="desk-progress"></div>
-            </div>
-            <div class="hero-cta-row">
-              <button type="button" class="btn btn-primary" id="cta-add-task">
-                <svg><use href="#ic-plus"/></svg>记作业
-              </button>
-              <button type="button" class="btn btn-soft" id="cta-start-focus">
-                <svg><use href="#ic-play"/></svg>开始专注
-              </button>
-            </div>
+          <div class="hero-cta-row">
+            <button type="button" class="btn btn-primary" id="cta-add-task"><svg><use href="#ic-plus"/></svg>记作业</button>
+            <button type="button" class="btn btn-soft" id="cta-start-focus"><svg><use href="#ic-play"/></svg>开始专注</button>
           </div>
-        </article>
+        </header>
 
-        <!-- Weekly Schedule & Agenda Card -->
-        <section class="card">
+        <!-- Weekly schedule and agenda -->
+        <section class="desk-agenda">
           <div class="card-head">
             <div>
-              <div class="card-kicker">WEEKLY SCHEDULE</div>
+
               <h2 class="card-title">本周安排</h2>
             </div>
             <button type="button" class="btn-ghost" id="btn-back-today" hidden>回到今天</button>
@@ -121,23 +109,23 @@
               <strong class="story-strip-title tnum" id="desk-plan-time">自由安排</strong>
               <span class="story-strip-sub" id="desk-plan-desc">点击可设置本机自习课表或连接妈妈端</span>
             </div>
-            <img class="story-strip-thumb" src="art/eupho-1.jpg" alt="黄前久美子">
+            <span class="menu-chevron" aria-hidden="true">›</span>
           </button>
 
           <div class="mini-task-list" id="desk-mini-tasks"></div>
         </section>
 
-        <!-- Clean Split Ritual Cards (Zero Text Overlap!) -->
+        <!-- Daily routines -->
         <div class="ritual-grid">
           <button type="button" class="ritual-card" id="card-goto-habits">
-            <img class="ritual-thumb" src="art/keion-2.jpg" alt="轻音部放学漫步" style="object-position: 55% 28%;">
+            <svg class="routine-icon" aria-hidden="true"><use href="#ic-tasks"/></svg>
             <div class="ritual-copy">
               <strong>收书包 <span class="tnum" id="ritual-habit-badge" style="color:var(--accent);font-size:12px">0/3</span></strong>
               <span>放学后逐项打卡</span>
             </div>
           </button>
           <button type="button" class="ritual-card" id="card-open-alarm">
-            <img class="ritual-thumb" src="art/haruhi-2.jpg" alt="活动室每日提醒" style="object-position: 78% 36%;">
+            <svg class="routine-icon" aria-hidden="true"><use href="#ic-bell"/></svg>
             <div class="ritual-copy">
               <strong>每日提醒</strong>
               <span id="ritual-alarm-badge" class="tnum">点击设定时间</span>
@@ -148,6 +136,7 @@
 
       <!-- ==================== STUDENT TAB 2: 作业与习惯 ==================== -->
       <section class="view-section" id="view-tasks" hidden>
+        <h1 class="scene-title page-heading">作业与习惯</h1>
         <div class="segmented" role="tablist" aria-label="作业或习惯">
           <button type="button" role="tab" data-sub="tasks" aria-selected="true">作业清单</button>
           <button type="button" role="tab" data-sub="habits" aria-selected="false">习惯与收书包</button>
@@ -169,11 +158,11 @@
 
         <div id="sub-habits" class="view-section" hidden>
           <article class="empty-panel">
-            <img id="habits-scene-img" class="empty-panel-art" src="art/keion-2.jpg" alt="收书包打卡" style="object-position: 50% 30%;">
+
             <div class="empty-panel-body">
               <div class="card-head" style="margin-bottom:0">
                 <div>
-                  <div class="card-kicker">EVENING CHECKLIST</div>
+
                   <h2 class="card-title">收书包前检查</h2>
                 </div>
                 <strong class="tnum" id="habits-count-badge" style="color:var(--accent);font-size:18px">0 / 3</strong>
@@ -190,6 +179,7 @@
 
       <!-- ==================== STUDENT TAB 3: 专注 · 动画时钟 · AI ==================== -->
       <section class="view-section" id="view-focus" hidden>
+        <h1 class="scene-title page-heading">专注室</h1>
         <div class="segmented" role="tablist" aria-label="专注工具">
           <button type="button" role="tab" data-sub="pomodoro" aria-selected="true">番茄专注</button>
           <button type="button" role="tab" data-sub="cinema" aria-selected="false">动画时钟</button>
@@ -234,7 +224,7 @@
 
           <section class="card">
             <div class="card-head" style="margin-bottom:6px">
-              <h3 class="card-title">学习时段紧急与守护</h3>
+              <h3 class="card-title">专注时的联系与设置</h3>
             </div>
             <div class="menu-list">
               <button type="button" class="menu-item" id="btn-call-mom">
@@ -277,9 +267,9 @@
             </div>
             <div class="cinema-viewport" id="inline-cinema-stage">
               <img src="art/bocchi-2.jpg" alt="孤独摇滚剧照" style="object-position:50% 35%">
-              <video id="inline-cinema-video" src="art/study-loop.mp4" muted loop playsinline webkit-playsinline preload="metadata"></video>
+              <video id="inline-cinema-video" src="art/study-loop.mp4" poster="art/bocchi-2.jpg" aria-hidden="true" muted loop playsinline webkit-playsinline preload="metadata"></video>
             </div>
-            <div class="cinema-perfs" id="inline-cinema-perfs"></div>
+
             <div class="cinema-clock-area">
               <div class="cinema-time tnum" id="inline-cinema-time">20<span class="colon">:</span>00</div>
               <div class="cinema-date tnum" id="inline-cinema-date">2026 / 12 / 05</div>
@@ -301,12 +291,12 @@
         <div id="sub-ai" class="view-section" hidden>
           <section class="ai-shell">
             <div class="ai-banner">
-              <img src="art/haruhi-1.jpg" alt="凉宫春日">
+
               <div class="ai-banner-copy">
                 <strong>DeepSeek 学习辅导</strong>
-                <span id="ai-channel-status">可连家庭服务，也支持配置本机密钥直连</span>
+                <span id="ai-channel-status">正在读取家庭连接…</span>
               </div>
-              <button type="button" class="btn btn-soft btn-sm" id="btn-ai-config">配置</button>
+              <button type="button" class="btn btn-soft btn-sm" id="btn-ai-config">关于问答</button>
             </div>
             <div class="ai-messages" id="ai-messages"></div>
             <div class="ai-prompts" id="ai-prompts">
@@ -316,7 +306,7 @@
             </div>
             <form class="ai-composer" id="ai-form">
               <textarea id="ai-input" rows="1" maxlength="1500" placeholder="写下卡住的题目或步骤…"></textarea>
-              <button type="submit" class="btn btn-primary btn-sm" id="ai-send-btn" style="min-height:44px;padding:0 14px">
+              <button type="submit" class="btn btn-primary btn-sm" id="ai-send-btn" aria-label="发送问题" style="min-height:44px;padding:0 14px">
                 <svg><use href="#ic-send"/></svg>
               </button>
             </form>
@@ -326,6 +316,7 @@
 
       <!-- ==================== STUDENT TAB 4: 运动与家庭 ==================== -->
       <section class="view-section" id="view-life" hidden>
+        <h1 class="scene-title page-heading">运动与家庭</h1>
         <div class="segmented" role="tablist" aria-label="运动与家庭">
           <button type="button" role="tab" data-sub="run" aria-selected="true">运动跑步</button>
           <button type="button" role="tab" data-sub="family" aria-selected="false">家庭连接</button>
@@ -335,10 +326,7 @@
         <!-- 4A: Running & Location -->
         <div id="sub-run" class="view-section">
           <article class="run-hero">
-            <div class="run-hero-art">
-              <img src="art/bocchi-1.jpg" alt="晴空下的后藤一里">
-              <span class="hero-stage-badge" id="run-mode-badge">户外 GPS / 室内双模</span>
-            </div>
+            <div class="run-heading"><h2 class="card-title">跑步记录</h2><span class="card-meta" id="run-mode-badge">准备开始</span></div>
             <div class="run-stats-grid">
               <div class="stat-cell">
                 <strong class="tnum" id="run-stat-km">0.00</strong>
@@ -382,10 +370,8 @@
           <section class="card">
             <div class="card-head">
               <div>
-                <div class="card-kicker">FAMILY SYNC</div>
                 <h2 class="card-title" id="fam-status-title">独立本机模式</h2>
               </div>
-              <img src="art/eupho-2.jpg" alt="" style="width:62px;height:40px;border-radius:8px;object-fit:cover;object-position:50% 32%">
             </div>
             <p class="card-meta" id="fam-status-desc" style="margin-bottom:12px">现在所有学习功能都已完整开放。若想与妈妈手机实时同步课表与运动路线，可填入家庭服务地址。</p>
             <div style="display:flex;flex-direction:column;gap:8px">
@@ -399,28 +385,27 @@
           <section class="card" id="android-guard-card" hidden>
             <div class="card-head">
               <div>
-                <div class="card-kicker">STRONG LOCK · 强力锁机体检</div>
-                <h2 class="card-title" id="guard-brand-title">小米 / OPPO 强力学习锁</h2>
+                <h2 class="card-title" id="guard-brand-title">学习时段的应用限制</h2>
               </div>
               <span class="state-tag" id="guard-ready-pill">待授权</span>
             </div>
-            <p class="card-meta" style="margin-bottom:10px">开启下方第 1、2 项权限后，学习时段内打开微信/抖音/游戏会被全屏黑胶专注罩立刻盖死并拉回一番战。</p>
+            <p class="card-meta" style="margin-bottom:10px">如需在学习时段限制其他应用，请在系统中开启悬浮窗与学习守护。启用后可在这里体验 20 秒。</p>
             <div class="hero-cta-row" style="margin-bottom:12px">
-              <button type="button" class="btn btn-primary btn-sm" id="btn-guard-test-lock">立即试锁 20 秒</button>
-              <button type="button" class="btn btn-soft btn-sm" id="btn-guard-preview-overlay">测试锁屏罩</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-guard-test-lock">体验 20 秒</button>
+              <button type="button" class="btn btn-soft btn-sm" id="btn-guard-preview-overlay">预览专注画面</button>
             </div>
             <div class="switch-row" style="padding:10px 12px;border-radius:12px;background:var(--bg);margin-bottom:8px">
               <div>
-                <strong style="font-size:14px">强力全机锁（推荐）</strong>
+                <strong style="font-size:14px">限制其他应用</strong>
                 <p class="card-meta" id="guard-mode-desc">除一番战与电话外，自动拦截所有其他软件</p>
               </div>
-              <label class="switch"><input type="checkbox" id="guard-strict-toggle" checked><span class="switch-track"></span></label>
+              <label class="switch"><input type="checkbox" id="guard-strict-toggle" aria-label="学习时段限制其他应用" checked><span class="switch-track"></span></label>
             </div>
             <div class="menu-list">
               <button type="button" class="menu-item" id="btn-guard-overlay">
                 <span class="menu-icon"><svg><use href="#ic-shield"/></svg></span>
                 <span class="menu-copy">
-                  <strong>① 悬浮窗锁屏罩权限（必开）</strong>
+                  <strong>在其他应用上显示专注画面</strong>
                   <small id="guard-overlay-sub">未开启 · 点击授权「显示在其他应用上层」</small>
                 </span>
                 <span class="menu-chevron">›</span>
@@ -428,7 +413,7 @@
               <button type="button" class="menu-item" id="btn-guard-a11y">
                 <span class="menu-icon ok"><svg><use href="#ic-check"/></svg></span>
                 <span class="menu-copy">
-                  <strong>② 无障碍实时监控（必开）</strong>
+                  <strong>学习守护无障碍服务</strong>
                   <small id="guard-a11y-sub">未开启 · 点此进入「已下载的应用 → 一番战」</small>
                 </span>
                 <span class="menu-chevron">›</span>
@@ -436,15 +421,15 @@
               <button type="button" class="menu-item" id="btn-guard-popup">
                 <span class="menu-icon warn"><svg><use href="#ic-expand"/></svg></span>
                 <span class="menu-copy">
-                  <strong>③ 小米后台弹出界面 &amp; 锁屏显示</strong>
-                  <small id="guard-popup-sub">建议开启，确保切走时自动弹回一番战</small>
+                  <strong>后台弹出与锁屏显示</strong>
+                  <small id="guard-popup-sub">查看本机的后台显示设置</small>
                 </span>
                 <span class="menu-chevron">›</span>
               </button>
               <button type="button" class="menu-item" id="btn-guard-apps">
                 <span class="menu-icon"><svg><use href="#ic-sliders"/></svg></span>
                 <span class="menu-copy">
-                  <strong>按应用黑名单选择</strong>
+                  <strong>选择要限制的应用</strong>
                   <small id="guard-apps-sub">关闭全机锁时生效 · 已选 0 个应用</small>
                 </span>
                 <span class="menu-chevron">›</span>
@@ -453,14 +438,14 @@
                 <span class="menu-icon warn"><svg><use href="#ic-pause"/></svg></span>
                 <span class="menu-copy">
                   <strong id="guard-pause-title">暂停本机应用限制</strong>
-                  <small>设置家长 4 位密码后，暂停需验密防止绕过</small>
+                  <small>设有家长密码时，暂停前需验证。</small>
                 </span>
                 <span class="menu-chevron">›</span>
               </button>
               <button type="button" class="menu-item" id="btn-guard-power">
                 <span class="menu-icon sky"><svg><use href="#ic-bell"/></svg></span>
                 <span class="menu-copy">
-                  <strong>省电策略与锁屏保活</strong>
+                  <strong>后台运行和省电设置</strong>
                   <small id="guard-power-sub">适配小米澎湃 OS / OPPO ColorOS</small>
                 </span>
                 <span class="menu-chevron">›</span>
@@ -469,7 +454,7 @@
                 <span class="menu-icon"><svg><use href="#ic-check"/></svg></span>
                 <span class="menu-copy">
                   <strong>通知与定位权限检查</strong>
-                  <small id="guard-perms-sub">点击一键检查与授权</small>
+                  <small id="guard-perms-sub">查看此设备的实际授权</small>
                 </span>
                 <span class="menu-chevron">›</span>
               </button>
@@ -492,8 +477,8 @@
               <button type="button" class="menu-item" id="more-ai-key">
                 <span class="menu-icon sky"><svg><use href="#ic-chat"/></svg></span>
                 <span class="menu-copy">
-                  <strong>DeepSeek 学习助手配置</strong>
-                  <small id="more-ai-sub">可配置本机密钥或使用家庭服务</small>
+                  <strong>DeepSeek 学习助手</strong>
+                  <small id="more-ai-sub">查看家庭问答连接</small>
                 </span>
                 <span class="menu-chevron">›</span>
               </button>
@@ -545,28 +530,21 @@
 
       <!-- ==================== PARENT MODE VIEW (妈妈家长手帐) ==================== -->
       <section class="view-section" id="view-parent" hidden>
-        <article class="editorial-hero">
-          <div class="hero-stage">
-            <img src="art/kirino-mom.jpg" alt="桐乃微笑打电话" style="object-position: 62% 36%;">
-            <span class="hero-stage-badge">ICHIBAN · PARENT</span>
-          </div>
-          <div class="hero-body">
-            <h1 class="hero-title">妈妈的家长手帐</h1>
-            <p class="hero-subtitle" id="parent-subtitle">查看妹妹需要帮忙的作业、安排学习时段与运动轨迹</p>
+        <header class="parent-intro">
+            <h1 class="scene-title">家长手帐</h1>
+            <p class="hero-subtitle" id="parent-subtitle">看看妹妹的进度，安排本周课表。</p>
             <div class="segmented" id="parent-tabs" role="tablist">
               <button type="button" role="tab" data-ptab="review" aria-selected="true">今日速览</button>
               <button type="button" role="tab" data-ptab="schedule" aria-selected="false">每周课表</button>
               <button type="button" role="tab" data-ptab="cloud" aria-selected="false">云端同步</button>
             </div>
-          </div>
-        </article>
+        </header>
 
         <!-- Parent Tab 1: 本机/云端速览 & 临时操控 -->
         <div id="ptab-review" class="view-section">
           <section class="card">
             <div class="card-head">
               <div>
-                <div class="card-kicker">NEED HELP</div>
                 <h2 class="card-title">妹妹留下的求助问题</h2>
               </div>
               <span class="card-meta" id="parent-help-count">0 项</span>
@@ -577,7 +555,6 @@
           <section class="card">
             <div class="card-head">
               <div>
-                <div class="card-kicker">QUICK OVERRIDE</div>
                 <h2 class="card-title">临时学习 / 放行控制</h2>
               </div>
             </div>
@@ -607,7 +584,7 @@
                   <strong style="font-size:15px">启用每周固定学习时段</strong>
                   <p class="card-meta">按北京时间（UTC+8）自动生效</p>
                 </div>
-                <label class="switch"><input type="checkbox" id="pp-enabled"><span class="switch-track"></span></label>
+                <label class="switch"><input type="checkbox" id="pp-enabled" aria-label="启用每周固定学习时段"><span class="switch-track"></span></label>
               </div>
               <div class="field" style="margin-top:10px">
                 <span class="field-label">重复星期</span>
@@ -626,7 +603,7 @@
                   <strong style="font-size:14.5px">学习期间允许使用 DeepSeek</strong>
                   <p class="card-meta">开启后妹妹可在专注时段向 AI 提问</p>
                 </div>
-                <label class="switch"><input type="checkbox" id="pp-ai"><span class="switch-track"></span></label>
+                <label class="switch"><input type="checkbox" id="pp-ai" aria-label="学习期间允许使用 DeepSeek"><span class="switch-track"></span></label>
               </div>
               <button type="submit" class="btn btn-primary btn-block" style="margin-top:10px">保存课表设置</button>
             </form>
@@ -654,7 +631,7 @@
         <svg><use href="#ic-focus"/></svg><span>专注</span>
       </button>
       <button type="button" data-tab="life">
-        <svg><use href="#ic-life"/></svg><span>运动·家</span>
+        <svg><use href="#ic-life"/></svg><span>运动与家庭</span>
       </button>
     </nav>
   </div>
@@ -672,7 +649,7 @@
     <div class="cinema-overlay-body">
       <div class="cinema-viewport" id="overlay-video-box">
         <img src="art/bocchi-2.jpg" alt="" style="object-position:50% 35%">
-        <video id="overlay-cinema-video" src="art/study-loop.mp4" muted loop playsinline webkit-playsinline preload="metadata"></video>
+        <video id="overlay-cinema-video" src="art/study-loop.mp4" poster="art/bocchi-2.jpg" aria-hidden="true" muted loop playsinline webkit-playsinline preload="metadata"></video>
       </div>
       <div class="cinema-time tnum" id="overlay-time">25<span class="colon">:</span>00</div>
       <div class="cinema-date tnum" id="overlay-sub">北京时间 · 专注进行中</div>
@@ -699,7 +676,7 @@
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <div class="sheet-head-left">
-          <img class="sheet-scene" id="sheet-scene" src="art/haruhi-1.jpg" alt="">
+          <img class="sheet-scene" id="sheet-scene" alt="" hidden>
           <h2 class="sheet-title" id="sheet-title">窗口</h2>
         </div>
         <button type="button" class="icon-btn" id="sheet-close" aria-label="关闭">
@@ -715,6 +692,8 @@
 
   <script src="js/store.js"></script>
   <script src="js/bridge.js"></script>
+  <script src="maps/vendor/leaflet.js"></script>
+  <script src="maps/vendor/gcoord.js"></script>
   <script src="js/trackmap.js"></script>
   <script src="js/api.js"></script>
   <script src="js/app.js"></script>
