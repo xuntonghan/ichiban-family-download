@@ -1134,6 +1134,62 @@
   }
 
   /* ==================== Family & Guard & More ==================== */
+  function renderGuard(dev) {
+    $("android-guard-card").hidden = !Bridge.hasAndroid;
+    if (!Bridge.hasAndroid) return;
+
+    const enabled = Boolean(dev.accessibilityOn);
+    const connected = enabled && dev.accessibilityRunning !== false;
+    const testing = connected && dev.quickLockRemainSec > 0;
+    const paused = Boolean(dev.pausedBlocking);
+    const count = Number(dev.blockedAppCount) || 0;
+    let status, note;
+    if (!enabled) {
+      status = "未开启";
+      note = "点下方按钮，在系统里找到「一番战家庭版 · 学习守护」并确认开启。";
+    } else if (!connected) {
+      status = "等待系统连接";
+      note = "系统权限已开启。服务连接后，这里会自动更新。";
+    } else if (testing) {
+      status = "试用中";
+      note = "可以切换应用试一试。20 秒后自动结束试用，恢复原有课表。";
+    } else if (paused) {
+      status = "已暂停";
+      note = "恢复守护后，会继续按课表限制应用。";
+    } else if (!dev.strictMode && !count) {
+      status = "已开启";
+      note = "点「选择要限制的应用」，勾选作业时段想要限制的应用。";
+    } else {
+      status = dev.studyingNow ? "作业时段中" : "已开启";
+      note = "作业时段打开受限应用时，守护会尝试带你回到一番战。";
+    }
+    const pill = $("guard-ready-pill");
+    pill.textContent = status;
+    pill.className = "state-tag " + (connected && (!paused || testing) ? "done" : "help");
+    $("guard-note").textContent = note;
+
+    $("btn-guard-a11y").hidden = connected;
+    $("btn-guard-a11y").textContent = enabled ? "查看系统设置" : "开启学习守护";
+    $("btn-guard-test-lock").hidden = !connected || (paused && !testing);
+    $("btn-guard-test-lock").textContent = testing ? `结束试用（剩 ${dev.quickLockRemainSec} 秒）` : "试用 20 秒";
+    $("btn-guard-pause").hidden = !connected || testing;
+    $("btn-guard-pause").textContent = paused ? "恢复守护" : "暂停守护";
+    $("btn-guard-pause").className = paused ? "btn btn-primary" : "btn btn-soft";
+
+    $("guard-scope").hidden = !connected || testing;
+    $("guard-strict-toggle").checked = Boolean(dev.strictMode);
+    $("guard-mode-desc").textContent = dev.strictMode ? "保留一番战和系统电话。" : "只限制你选中的应用。";
+    $("btn-guard-apps").hidden = Boolean(dev.strictMode);
+    $("guard-apps-sub").textContent = `已选 ${count} 个应用`;
+
+    $("btn-guard-manage-a11y").hidden = !connected;
+    $("btn-guard-popup").hidden = !dev.isXiaomi;
+    $("guard-overlay-sub").textContent = dev.overlayGranted ? "悬浮窗已允许" : "需要时可开启悬浮窗";
+    $("btn-guard-preview-overlay").hidden = !connected || !dev.overlayGranted || paused || testing;
+    $("guard-power-sub").textContent = dev.batteryExempt ? "已放宽电池优化" : "查看手机的电池策略";
+    $("guard-perms-sub").textContent = `通知${dev.notifications ? "已允许" : "未允许"} · 定位${dev.location ? "已允许" : "未允许"}`;
+  }
+
   function renderFamilyAndMore() {
     const fam = Store.getFamily();
     const srv = Api.activeServer();
@@ -1157,44 +1213,14 @@
       $("btn-fam-unpair").hidden = true;
     }
 
-    // Android Guard Card
-    $("android-guard-card").hidden = !Bridge.hasAndroid;
-    if (Bridge.hasAndroid) {
-      $("guard-brand-title").textContent = `${dev.brand || "安卓"} 学习守护`;
-      const bothReady = Boolean(dev.overlayGranted && dev.accessibilityOn);
-      const pill = $("guard-ready-pill");
-      pill.textContent = dev.quickLockRemainSec > 0
-        ? `试锁中 ${dev.quickLockRemainSec}s`
-        : (bothReady ? "跨应用守护已开启" : "跨应用守护未开启");
-      pill.className = "state-tag " + (bothReady ? "done" : "help");
-      $("btn-guard-test-lock").textContent = dev.quickLockRemainSec > 0
-        ? `停止试锁（剩 ${dev.quickLockRemainSec}s）`
-        : "体验 20 秒";
-      $("guard-strict-toggle").checked = Boolean(dev.strictMode);
-      $("guard-mode-desc").textContent = dev.strictMode
-        ? "学习时段限制其他应用，并保留打电话入口。"
-        : `学习时段限制已选择的 ${dev.blockedAppCount || 0} 个娱乐应用`;
-      $("guard-overlay-sub").textContent = dev.overlayGranted
-        ? "已允许在其他应用上显示专注页"
-        : "未开启 · 点击授权「显示在其他应用上层」";
-      $("guard-a11y-sub").textContent = dev.accessibilityOn
-        ? "已开启学习时段的跨应用提醒"
-        : "未开启 · 点此进入「已下载的应用 → 一番战 · 学习守护」";
-      $("guard-popup-sub").textContent = dev.isXiaomi
-        ? "查看小米系统的后台弹出权限"
-        : "进入本应用权限页检查后台弹出与悬浮窗开关";
-      $("guard-apps-sub").textContent = `关闭「限制其他应用」时生效 · 已选 ${dev.blockedAppCount || 0} 个应用`;
-      $("guard-pause-title").textContent = dev.pausedBlocking ? "恢复本机应用限制" : "暂停本机应用限制";
-      $("guard-power-sub").textContent = dev.batteryExempt ? "已允许后台运行" : "查看此设备的电池策略";
-      $("guard-perms-sub").textContent = `通知：${dev.notifications ? "已允许" : "未允许"} · 定位：${dev.location ? "已允许" : "未允许"}`;
-    }
+    renderGuard(dev);
 
     // More settings subtitles
     $("more-ai-sub").textContent = aiStatus(Api.aiAccess());
     const phone = effectiveGuardianPhone();
     $("more-phone-sub").textContent = phone ? `当前号码：${phone}` : "未设置（点击填写）";
     $("more-pin-sub").textContent = s.parentPin ? "已开启 4 位密码保护（防自行解锁）" : "未开启（建议开启，防锁机被自行解除）";
-    $("device-footer-info").textContent = `一番战家庭版 3.2 · 当前环境：${dev.brand || "现代浏览器"}`;
+    $("device-footer-info").textContent = `一番战家庭版 3.2.1 · 当前环境：${dev.brand || "现代浏览器"}`;
   }
 
   /* ==================== Sheets: Alarm, Local Plan, Server, Pair, Phone, PIN, Gift, Credits ==================== */
@@ -2012,6 +2038,9 @@
       const dev = Bridge.getDeviceInfo();
       if (dev.quickLockRemainSec > 0) {
         requireParentGuard(() => { Bridge.stopQuickLock(); setTimeout(renderAll, 200); toast("已解除试锁"); });
+      } else if (!dev.accessibilityOn || dev.accessibilityRunning === false || dev.pausedBlocking) {
+        renderGuard(dev);
+        toast($("guard-note").textContent);
       } else {
         Bridge.startQuickLock(20);
         setTimeout(renderAll, 200);
@@ -2031,6 +2060,7 @@
       setTimeout(renderFamilyAndMore, 200);
     });
     $("btn-guard-apps").addEventListener("click", () => Bridge.pickBlockedApps());
+    $("btn-guard-manage-a11y").addEventListener("click", () => Bridge.openAccessibility());
     $("btn-guard-a11y").addEventListener("click", () => Bridge.openAccessibility());
     $("btn-guard-pause").addEventListener("click", () => {
       requireParentGuard(() => { Bridge.togglePauseBlocking(); setTimeout(renderFamilyAndMore, 250); });
@@ -2159,8 +2189,8 @@
   renderAll();
   setInterval(heartbeat, 1000);
   setInterval(() => {
-    if (!document.hidden && Bridge.hasAndroid && state.tab === "life" && state.lifeSub === "family") {
-      if (Bridge.getDeviceInfo().quickLockRemainSec > 0) renderFamilyAndMore();
+    if (!document.hidden && Bridge.hasAndroid && state.role === "student" && state.tab === "life" && state.lifeSub === "family") {
+      renderGuard(Bridge.getDeviceInfo());
     }
   }, 1000);
   setInterval(() => {

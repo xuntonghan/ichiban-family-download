@@ -1,6 +1,6 @@
 (async () => {
   "use strict";
-  const release = "3.2";
+  const release = "3.2.1";
   const encoded = location.hash.slice(1);
   history.replaceState(null, "", location.pathname);
   const message = document.getElementById("message");
@@ -41,7 +41,7 @@
           const bytes = new Uint8Array(await crypto.subtle.sign("HMAC",signer,new TextEncoder().encode("ichiban/apk/"+release+"/"+until)));
           const ticket = Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
           const link = new URL("/install/download/ichiban-family.apk",localDownload ? location.origin : homeOrigin);
-          link.search = new URLSearchParams({until:String(until),ticket}).toString();
+          link.search = new URLSearchParams({version:release,until:String(until),ticket}).toString();
           direct.href = link.href;
           if (localDownload) { save.href = link.href; save.hidden = false; }
         }

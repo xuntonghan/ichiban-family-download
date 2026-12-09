@@ -1213,6 +1213,22 @@ body.plain-clock[data-scene="cinema"] .page-scene::after { display: none; }
   color: #FFFFFF;
 }
 
+/* Android family settings */
+.guard-note { margin: 0 0 12px; }
+.guard-actions { display: flex; gap: 8px; }
+.guard-actions .btn { flex: 1; }
+.switch-row.guard-mode { padding: 14px 0 4px; }
+.guard-mode strong { font-size: 14px; }
+.guard-options { margin-top: 14px; border-top: 1px solid var(--line); }
+.guard-options summary {
+  padding: 12px 0 4px;
+  min-height: 44px;
+  color: var(--ink-2);
+  font-size: 14px;
+  cursor: pointer;
+}
+.guard-options .btn { margin: 5px 0 10px; align-self: flex-start; }
+
 /* Toggle Switch */
 .switch-row {
   display: flex;

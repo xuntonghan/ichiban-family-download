@@ -1,6 +1,6 @@
 /* 一番战 3.0 — 离线优先 Service Worker（适配 iPhone Safari / 小米 / OPPO 浏览器） */
 const BASE = self.registration.scope;
-const CACHE = "ichiban-v3.2-20261209:" + BASE;
+const CACHE = "ichiban-v3.2.1-20261209:" + BASE;
 const ASSETS = [
   "./",
   "./index.html",

@@ -367,6 +367,67 @@
 
         <!-- 4B: Family Link & Device Controls -->
         <div id="sub-family" class="view-section" hidden>
+          <section class="card" id="android-guard-card" aria-labelledby="guard-title" hidden>
+            <div class="card-head">
+              <h2 class="card-title" id="guard-title">学习守护</h2>
+              <span class="state-tag" id="guard-ready-pill">待确认</span>
+            </div>
+            <p class="card-meta guard-note" id="guard-note">打开系统设置，找到「一番战家庭版 · 学习守护」并确认开启。</p>
+            <div class="guard-actions">
+              <button type="button" class="btn btn-primary" id="btn-guard-a11y">开启学习守护</button>
+              <button type="button" class="btn btn-primary" id="btn-guard-test-lock" hidden>试用 20 秒</button>
+              <button type="button" class="btn btn-soft" id="btn-guard-pause" hidden>暂停守护</button>
+            </div>
+            <div id="guard-scope" hidden>
+              <div class="switch-row guard-mode">
+                <div>
+                  <strong>限制作业以外的应用</strong>
+                  <p class="card-meta" id="guard-mode-desc"></p>
+                </div>
+                <label class="switch"><input type="checkbox" id="guard-strict-toggle" aria-label="限制作业以外的应用"><span class="switch-track"></span></label>
+              </div>
+              <button type="button" class="menu-item" id="btn-guard-apps" hidden>
+                <span class="menu-icon"><svg><use href="#ic-sliders"/></svg></span>
+                <span class="menu-copy">
+                  <strong>选择要限制的应用</strong>
+                  <small id="guard-apps-sub"></small>
+                </span>
+                <span class="menu-chevron">›</span>
+              </button>
+            </div>
+            <details class="guard-options">
+              <summary>更多设置（可选）</summary>
+              <div class="menu-list">
+                <button type="button" class="menu-item" id="btn-guard-manage-a11y" hidden>
+                  <span class="menu-icon ok"><svg><use href="#ic-check"/></svg></span>
+                  <span class="menu-copy"><strong>管理学习守护权限</strong><small>打开系统无障碍设置</small></span>
+                  <span class="menu-chevron">›</span>
+                </button>
+                <button type="button" class="menu-item" id="btn-guard-overlay">
+                  <span class="menu-icon"><svg><use href="#ic-shield"/></svg></span>
+                  <span class="menu-copy"><strong>在其他应用上显示专注时钟</strong><small id="guard-overlay-sub"></small></span>
+                  <span class="menu-chevron">›</span>
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-guard-preview-overlay" hidden>预览专注时钟</button>
+                <button type="button" class="menu-item" id="btn-guard-popup" hidden>
+                  <span class="menu-icon warn"><svg><use href="#ic-expand"/></svg></span>
+                  <span class="menu-copy"><strong>小米后台显示设置</strong><small>专注页无法弹出时检查</small></span>
+                  <span class="menu-chevron">›</span>
+                </button>
+                <button type="button" class="menu-item" id="btn-guard-power">
+                  <span class="menu-icon sky"><svg><use href="#ic-bell"/></svg></span>
+                  <span class="menu-copy"><strong>电池与后台运行</strong><small id="guard-power-sub"></small></span>
+                  <span class="menu-chevron">›</span>
+                </button>
+                <button type="button" class="menu-item" id="btn-guard-perms">
+                  <span class="menu-icon"><svg><use href="#ic-check"/></svg></span>
+                  <span class="menu-copy"><strong>通知与定位</strong><small id="guard-perms-sub"></small></span>
+                  <span class="menu-chevron">›</span>
+                </button>
+              </div>
+            </details>
+          </section>
+
           <section class="card">
             <div class="card-head">
               <div>
@@ -382,84 +443,6 @@
             </div>
           </section>
 
-          <section class="card" id="android-guard-card" hidden>
-            <div class="card-head">
-              <div>
-                <h2 class="card-title" id="guard-brand-title">学习时段的应用限制</h2>
-              </div>
-              <span class="state-tag" id="guard-ready-pill">待授权</span>
-            </div>
-            <p class="card-meta" style="margin-bottom:10px">如需在学习时段限制其他应用，请在系统中开启悬浮窗与学习守护。启用后可在这里体验 20 秒。</p>
-            <div class="hero-cta-row" style="margin-bottom:12px">
-              <button type="button" class="btn btn-primary btn-sm" id="btn-guard-test-lock">体验 20 秒</button>
-              <button type="button" class="btn btn-soft btn-sm" id="btn-guard-preview-overlay">预览专注画面</button>
-            </div>
-            <div class="switch-row" style="padding:10px 12px;border-radius:12px;background:var(--bg);margin-bottom:8px">
-              <div>
-                <strong style="font-size:14px">限制其他应用</strong>
-                <p class="card-meta" id="guard-mode-desc">除一番战与电话外，自动拦截所有其他软件</p>
-              </div>
-              <label class="switch"><input type="checkbox" id="guard-strict-toggle" aria-label="学习时段限制其他应用" checked><span class="switch-track"></span></label>
-            </div>
-            <div class="menu-list">
-              <button type="button" class="menu-item" id="btn-guard-overlay">
-                <span class="menu-icon"><svg><use href="#ic-shield"/></svg></span>
-                <span class="menu-copy">
-                  <strong>在其他应用上显示专注画面</strong>
-                  <small id="guard-overlay-sub">未开启 · 点击授权「显示在其他应用上层」</small>
-                </span>
-                <span class="menu-chevron">›</span>
-              </button>
-              <button type="button" class="menu-item" id="btn-guard-a11y">
-                <span class="menu-icon ok"><svg><use href="#ic-check"/></svg></span>
-                <span class="menu-copy">
-                  <strong>学习守护无障碍服务</strong>
-                  <small id="guard-a11y-sub">未开启 · 点此进入「已下载的应用 → 一番战」</small>
-                </span>
-                <span class="menu-chevron">›</span>
-              </button>
-              <button type="button" class="menu-item" id="btn-guard-popup">
-                <span class="menu-icon warn"><svg><use href="#ic-expand"/></svg></span>
-                <span class="menu-copy">
-                  <strong>后台弹出与锁屏显示</strong>
-                  <small id="guard-popup-sub">查看本机的后台显示设置</small>
-                </span>
-                <span class="menu-chevron">›</span>
-              </button>
-              <button type="button" class="menu-item" id="btn-guard-apps">
-                <span class="menu-icon"><svg><use href="#ic-sliders"/></svg></span>
-                <span class="menu-copy">
-                  <strong>选择要限制的应用</strong>
-                  <small id="guard-apps-sub">关闭全机锁时生效 · 已选 0 个应用</small>
-                </span>
-                <span class="menu-chevron">›</span>
-              </button>
-              <button type="button" class="menu-item" id="btn-guard-pause">
-                <span class="menu-icon warn"><svg><use href="#ic-pause"/></svg></span>
-                <span class="menu-copy">
-                  <strong id="guard-pause-title">暂停本机应用限制</strong>
-                  <small>设有家长密码时，暂停前需验证。</small>
-                </span>
-                <span class="menu-chevron">›</span>
-              </button>
-              <button type="button" class="menu-item" id="btn-guard-power">
-                <span class="menu-icon sky"><svg><use href="#ic-bell"/></svg></span>
-                <span class="menu-copy">
-                  <strong>后台运行和省电设置</strong>
-                  <small id="guard-power-sub">适配小米澎湃 OS / OPPO ColorOS</small>
-                </span>
-                <span class="menu-chevron">›</span>
-              </button>
-              <button type="button" class="menu-item" id="btn-guard-perms">
-                <span class="menu-icon"><svg><use href="#ic-check"/></svg></span>
-                <span class="menu-copy">
-                  <strong>通知与定位权限检查</strong>
-                  <small id="guard-perms-sub">查看此设备的实际授权</small>
-                </span>
-                <span class="menu-chevron">›</span>
-              </button>
-            </div>
-          </section>
         </div>
 
         <!-- 4C: More Settings -->
